@@ -1,6 +1,7 @@
 import { BUSINESS, NAV_LINKS, SERVICE_AREA } from "@/lib/business";
 import { HOURS_SUMMARY } from "@/lib/hours";
-import { Emblem, IconArrow, IconInstagram, IconPhone, IconStar } from "./Brand";
+import { IconArrow, IconInstagram, IconPhone, IconStar } from "./Brand";
+import LogoMark from "./LogoMark";
 
 export default function Footer() {
   const year = 2026;
@@ -17,7 +18,7 @@ export default function Footer() {
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <div>
             <span className="flex items-center gap-3 text-ink-inv">
-              <Emblem className="h-10 w-10 text-brass-bright" />
+              <LogoMark size={44} tone="dark" />
               <span className="flex flex-col leading-none">
                 <span className="font-display text-[18px]">{BUSINESS.name}</span>
                 <span className="font-mono-spec mt-1.5 text-[9.5px] uppercase tracking-[0.26em] text-ink-inv-soft">

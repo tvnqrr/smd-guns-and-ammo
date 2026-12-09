@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
@@ -6,7 +8,17 @@ export const alt =
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+const jpegUri = (bytes: Buffer) =>
+  `data:image/jpeg;base64,${bytes.toString("base64")}`;
+
 export default async function OpengraphImage() {
+  const [backdropBytes, logoBytes] = await Promise.all([
+    readFile(join(process.cwd(), "public", "brand", "og-backdrop.jpg")),
+    readFile(join(process.cwd(), "public", "brand", "smd-logo.jpg")),
+  ]);
+  const backdrop = jpegUri(backdropBytes);
+  const logo = jpegUri(logoBytes);
+
   return new ImageResponse(
     (
       <div
@@ -20,6 +32,42 @@ export default async function OpengraphImage() {
           fontFamily: "sans-serif",
         }}
       >
+        {/* Photographic backdrop */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={backdrop}
+          alt=""
+          width={1200}
+          height={630}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: 1200,
+            height: 630,
+            objectFit: "cover",
+            opacity: 0.3,
+          }}
+        />
+        {/* Obsidian wash so the type stays legible */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            background:
+              "linear-gradient(100deg, #090B0E 18%, rgba(9,11,14,0.94) 48%, rgba(9,11,14,0.62) 100%)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            background:
+              "linear-gradient(to bottom, rgba(9,11,14,0.72) 0%, rgba(9,11,14,0.1) 38%, rgba(9,11,14,0.55) 100%)",
+          }}
+        />
         {/* Precision grid */}
         <div
           style={{
@@ -42,7 +90,7 @@ export default async function OpengraphImage() {
             height: 760,
             borderRadius: 760,
             background:
-              "radial-gradient(circle, rgba(217,119,6,0.34) 0%, rgba(180,83,9,0.12) 45%, rgba(9,11,14,0) 70%)",
+              "radial-gradient(circle, rgba(217,119,6,0.32) 0%, rgba(180,83,9,0.12) 45%, rgba(9,11,14,0) 70%)",
           }}
         />
         <div
@@ -55,7 +103,7 @@ export default async function OpengraphImage() {
             height: 640,
             borderRadius: 640,
             background:
-              "radial-gradient(circle, rgba(180,83,9,0.24) 0%, rgba(9,11,14,0) 70%)",
+              "radial-gradient(circle, rgba(180,83,9,0.22) 0%, rgba(9,11,14,0) 70%)",
           }}
         />
 
@@ -66,39 +114,31 @@ export default async function OpengraphImage() {
             display: "flex",
             flexDirection: "column",
             flex: 1,
-            padding: "68px 72px 0 72px",
+            padding: "60px 72px 0 72px",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-            <svg width="72" height="72" viewBox="0 0 48 48" fill="none">
-              <path
-                d="M24 2.5 42 9.2v14.1c0 11.2-7.3 19.3-18 22.2C13.3 42.6 6 34.5 6 23.3V9.2L24 2.5Z"
-                stroke="#D97706"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M24 7.2 37.4 12v11.3c0 8.9-5.6 15.4-13.4 17.8C16.2 38.7 10.6 32.2 10.6 23.3V12L24 7.2Z"
-                stroke="#D97706"
-                strokeOpacity="0.35"
-                strokeWidth="1"
-                strokeLinejoin="round"
-              />
-              <circle cx="24" cy="23" r="8.4" stroke="#D97706" strokeWidth="1.5" />
-              <circle cx="24" cy="23" r="2.1" fill="#D97706" />
-              <path
-                d="M24 9.6v6.6M24 29.9v6.6M10.9 23h6.6M30.5 23h6.6"
-                stroke="#D97706"
-                strokeWidth="1.5"
-              />
-            </svg>
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logo}
+              alt=""
+              width={104}
+              height={104}
+              style={{
+                width: 104,
+                height: 104,
+                borderRadius: 104,
+                objectFit: "cover",
+                border: "1px solid rgba(217,119,6,0.55)",
+              }}
+            />
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div
                 style={{
                   display: "flex",
                   fontSize: 15,
                   letterSpacing: 6,
-                  color: "#94A3B8",
+                  color: "#CBD5E1",
                   textTransform: "uppercase",
                 }}
               >
@@ -107,14 +147,14 @@ export default async function OpengraphImage() {
               <div
                 style={{
                   display: "flex",
-                  marginTop: 8,
+                  marginTop: 9,
                   fontSize: 15,
                   letterSpacing: 6,
-                  color: "#D97706",
+                  color: "#F59E0B",
                   textTransform: "uppercase",
                 }}
               >
-                Est. Goodyear · Arizona
+                Goodyear · Arizona
               </div>
             </div>
           </div>
@@ -122,10 +162,10 @@ export default async function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              marginTop: 76,
-              fontSize: 96,
+              marginTop: 58,
+              fontSize: 92,
               fontWeight: 800,
-              letterSpacing: -3.4,
+              letterSpacing: -3.2,
               color: "#F8FAFC",
               lineHeight: 1,
             }}
@@ -136,12 +176,12 @@ export default async function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              marginTop: 30,
-              fontSize: 31,
+              marginTop: 28,
+              fontSize: 30,
               color: "#94A3B8",
               letterSpacing: -0.5,
               lineHeight: 1.3,
-              maxWidth: 940,
+              maxWidth: 1010,
             }}
           >
             Firearms, Ammunition, Optics &amp; FFL Transfers • Goodyear &amp; West Valley, AZ
@@ -158,7 +198,7 @@ export default async function OpengraphImage() {
             alignItems: "center",
             gap: 20,
             borderTop: "1px solid rgba(248,250,252,0.14)",
-            background: "rgba(248,250,252,0.035)",
+            background: "rgba(9,11,14,0.72)",
             padding: "30px 72px",
           }}
         >

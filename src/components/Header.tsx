@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BUSINESS, NAV_LINKS } from "@/lib/business";
 import { getStoreStatus, type StoreStatus } from "@/lib/hours";
+import LogoMark from "./LogoMark";
 import {
-  Emblem,
   IconArrow,
   IconClose,
   IconInstagram,
@@ -95,7 +95,7 @@ export default function Header() {
             href="#top"
             className="flex shrink-0 items-center gap-2.5 pl-1 text-ink transition-opacity hover:opacity-70"
           >
-            <Emblem className="h-8 w-8 text-brass" />
+            <LogoMark size={34} />
             <Wordmark compact />
           </a>
 
@@ -159,7 +159,7 @@ export default function Header() {
             <div className="precision-grid flex h-full flex-col px-6 py-6">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2.5 text-ink-inv">
-                  <Emblem className="h-8 w-8 text-brass-bright" />
+                  <LogoMark size={34} tone="dark" />
                   <Wordmark compact />
                 </span>
                 <button

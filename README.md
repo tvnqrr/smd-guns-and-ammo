@@ -36,10 +36,18 @@ npx tsc --noEmit && npm run build
   `America/Phoenix`, which does not observe DST.
 - **Business facts** all live in `src/lib/business.ts`. There are no invented prices,
   testimonials, customer names or licence numbers anywhere in the site.
+- **The logo is the store's own**, taken from their Instagram profile
+  (@smd_gunsnammo) and committed at `public/brand/smd-logo.jpg`. It is only
+  available at 150x150, so it is always masked to a circle (`LogoMark.tsx`) and
+  never scaled past ~104px. If the store sends a higher-resolution or transparent
+  version, drop it in at the same path — nothing else needs to change. The same
+  file serves as the favicon (`src/app/icon.jpg`).
 - **Photography is licensed stock imagery** (Unsplash), standing in until the store
   supplies its own showroom photos. Swap the `img()` URLs in `src/lib/business.ts`
   and the `*_IMAGE` exports below them; the "Stock photography" badges in
   `Credibility.tsx` and `Storefront.tsx` should come out at the same time.
+  `public/brand/og-backdrop.jpg` is the link-preview backdrop and is committed
+  locally so the card never depends on a third-party CDN.
 
 ## Link preview
 
