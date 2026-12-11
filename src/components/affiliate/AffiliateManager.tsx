@@ -260,7 +260,7 @@ export default function AffiliateManager() {
               <div>
                 <span className="eyebrow">Owner tools</span>
                 <h2 id="aff-title" className="display mt-3 text-[34px] text-bone">
-                  Owner Affiliate Manager
+                  Partner Links
                 </h2>
               </div>
               <button

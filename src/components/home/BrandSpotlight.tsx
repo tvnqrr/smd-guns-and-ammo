@@ -1,50 +1,63 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { FLAGSHIP_BRANDS } from "@/data/showroom";
 import ProductPhoto from "@/components/ui/ProductPhoto";
 import { SectionHead } from "@/components/ui/Reveal";
 
+const TRACK_ID = "flagship-track";
+
+const CARD_IN = {
+  hidden: { opacity: 0, y: 44 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
 /**
- * Scroll-driven flagship strip. On desktop the row glides left as the section
- * passes; on touch screens it is a native snap-scroll row. Every card is its
- * own container — nothing is stacked or pinned on top of anything else.
+ * Flagship strip. A plain horizontal row the visitor moves with the left and
+ * right arrows (or a swipe on touch screens) — it doesn't move with the page
+ * scroll. Every card is its own container.
  */
 export default function BrandSpotlight() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const overflow = useMotionValue(0);
+  const trackRef = useRef<HTMLUListElement>(null);
   const reduced = useReducedMotion();
+  const [edges, setEdges] = useState({ atStart: true, atEnd: false });
+
+  const measure = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const max = track.scrollWidth - track.clientWidth;
+    setEdges({ atStart: track.scrollLeft <= 4, atEnd: track.scrollLeft >= max - 4 });
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const measure = () => {
-      overflow.set(desktop.matches ? Math.max(0, track.scrollWidth - track.clientWidth) : 0);
-    };
+    // ResizeObserver also fires once on observe, which sets the first state.
     const observer = new ResizeObserver(measure);
     observer.observe(track);
-    desktop.addEventListener("change", measure);
+    track.addEventListener("scroll", measure, { passive: true });
     return () => {
       observer.disconnect();
-      desktop.removeEventListener("change", measure);
+      track.removeEventListener("scroll", measure);
     };
-  }, [overflow]);
+  }, [measure]);
 
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
-  const x = useTransform(() => {
-    if (reduced) return 0;
-    // Full travel completes while the strip is still mid-screen.
-    const p = Math.min(1, Math.max(0, (scrollYProgress.get() - 0.12) / 0.46));
-    return -p * overflow.get();
-  });
+  const step = (dir: 1 | -1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.querySelector("li");
+    const distance = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
+    track.scrollBy({ left: dir * distance, behavior: reduced ? "auto" : "smooth" });
+  };
+
+  const arrow =
+    "absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line-charcoal bg-charcoal text-bone shadow-[0_14px_30px_-14px_rgba(20,17,14,0.6)] transition-[background-color,opacity,transform] duration-300 hover:bg-blaze active:scale-95 disabled:pointer-events-none disabled:opacity-25 sm:h-[52px] sm:w-[52px]";
 
   return (
-    <section ref={sectionRef} className="sandstone relative clip-x py-24 sm:py-32">
+    <section className="sandstone relative clip-x py-24 sm:py-32">
       <div className="grid-schematic-ink pointer-events-none absolute inset-0" />
       <div className="wrap relative">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -64,10 +77,43 @@ export default function BrandSpotlight() {
           </Link>
         </div>
 
-        <div ref={trackRef} className="no-scrollbar -mx-5 mt-14 snap-x snap-mandatory overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:overflow-visible lg:px-0">
-          <motion.ul style={{ x }} className="flex w-max gap-4 pb-2">
+        <div className="relative mt-14">
+          <button
+            type="button"
+            onClick={() => step(-1)}
+            disabled={edges.atStart}
+            aria-controls={TRACK_ID}
+            aria-label="Previous brands"
+            className={`${arrow} left-0 -translate-x-1/3 min-[1440px]:-left-5 min-[1440px]:-translate-x-full`}
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => step(1)}
+            disabled={edges.atEnd}
+            aria-controls={TRACK_ID}
+            aria-label="Next brands"
+            className={`${arrow} right-0 translate-x-1/3 min-[1440px]:-right-5 min-[1440px]:translate-x-full`}
+          >
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          <motion.ul
+            id={TRACK_ID}
+            initial={reduced ? false : "hidden"}
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ staggerChildren: 0.07 }}
+            ref={trackRef}
+            className="no-scrollbar -mx-5 -my-6 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 py-6 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0"
+          >
             {FLAGSHIP_BRANDS.map((brand, i) => (
-              <li key={brand.id} className="snap-start">
+              <motion.li
+                key={brand.id}
+                className="shrink-0 snap-start"
+                variants={CARD_IN}
+              >
                 <Link
                   href={`/brands#${brand.id}`}
                   className="tactile group flex h-full w-[290px] flex-col rounded-xl border border-line-charcoal bg-[#FBF7F0] p-6 sm:w-[340px]"
@@ -104,7 +150,7 @@ export default function BrandSpotlight() {
                     Brand profile <ArrowRight className="glide h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </Link>
-              </li>
+              </motion.li>
             ))}
           </motion.ul>
         </div>

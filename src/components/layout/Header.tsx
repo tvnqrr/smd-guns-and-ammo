@@ -91,8 +91,7 @@ export default function Header() {
               className="btn btn-ghost magnetic hidden !px-3.5 !py-2.5 !text-[12.5px] md:inline-flex"
             >
               <LinkIcon className="h-3.5 w-3.5 text-brass-bright" aria-hidden="true" />
-              <span className="hidden xl:inline">Owner Affiliate Links</span>
-              <span className="xl:hidden">Affiliate Links</span>
+              Partner Links
             </button>
             <a
               href={BUSINESS.phoneHref}
@@ -182,7 +181,7 @@ export default function Header() {
                 }}
                 className="btn btn-ghost w-full"
               >
-                <LinkIcon className="h-4 w-4 text-brass-bright" aria-hidden="true" /> Owner Affiliate Links
+                <LinkIcon className="h-4 w-4 text-brass-bright" aria-hidden="true" /> Partner Links
               </button>
               <a href={BUSINESS.phoneHref} className="btn btn-blaze w-full">
                 <Phone className="h-4 w-4" aria-hidden="true" /> Call {BUSINESS.phoneDisplay}

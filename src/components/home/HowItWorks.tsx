@@ -55,19 +55,33 @@ function StackCard({
     <div className="sticky flex h-[78svh] items-start" style={{ top: `calc(116px + ${index * 26}px)` }}>
       <motion.article
         style={{ scale }}
-        className="grid h-[62svh] min-h-[420px] w-full origin-top overflow-hidden rounded-2xl border border-line-charcoal bg-[#FBF7F0] shadow-[0_-20px_60px_-30px_rgba(20,17,14,0.45)] md:grid-cols-2"
+        className="grid h-[68svh] min-h-[440px] w-full origin-top grid-rows-[minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-line-charcoal bg-[#FBF7F0] shadow-[0_-20px_60px_-30px_rgba(20,17,14,0.45)] md:h-[62svh] md:min-h-[420px] md:grid-cols-2 md:grid-rows-1"
       >
-        <div className="flex flex-col justify-between p-7 sm:p-10">
-          <span className="display text-[clamp(4rem,9vw,7.5rem)] leading-none text-blaze">{step.n}</span>
+        {/* Photo: on top of the card on phones, right half from tablet up */}
+        <div className="relative min-h-0 overflow-hidden md:order-last">
+          <motion.div style={{ scale: imgScale }} className="absolute inset-0">
+            <Image
+              src={step.photo.src}
+              alt={step.alt}
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </motion.div>
+          <span className="display absolute left-0 top-0 rounded-br-2xl bg-[#FBF7F0] px-5 pb-1.5 pt-3 text-[52px] leading-none text-blaze md:hidden">
+            {step.n}
+          </span>
+        </div>
+        <div className="flex flex-col justify-between p-6 sm:p-10">
+          <span className="display hidden text-[clamp(4rem,9vw,7.5rem)] leading-none text-blaze md:block">
+            {step.n}
+          </span>
           <div>
             <h3 className="display text-[clamp(2.2rem,4.4vw,3.6rem)] text-charcoal">{step.title}</h3>
-            <p className="mt-4 max-w-[42ch] text-[15px] leading-relaxed text-umber">{step.body}</p>
+            <p className="mt-3 max-w-[42ch] text-[14.5px] leading-relaxed text-umber md:mt-4 md:text-[15px]">
+              {step.body}
+            </p>
           </div>
-        </div>
-        <div className="relative hidden overflow-hidden md:block">
-          <motion.div style={{ scale: imgScale }} className="absolute inset-0">
-            <Image src={step.photo.src} alt={step.alt} fill sizes="50vw" className="object-cover" />
-          </motion.div>
         </div>
       </motion.article>
     </div>
@@ -107,10 +121,15 @@ export default function HowItWorks() {
         {reduced ? (
           <div className="mt-12 grid gap-4">
             {STEPS.map((step) => (
-              <article key={step.n} className="rounded-2xl border border-line-charcoal bg-[#FBF7F0] p-7">
-                <span className="display text-[54px] leading-none text-blaze">{step.n}</span>
-                <h3 className="display mt-3 text-[36px] text-charcoal">{step.title}</h3>
-                <p className="mt-2 text-[15px] text-umber">{step.body}</p>
+              <article key={step.n} className="overflow-hidden rounded-2xl border border-line-charcoal bg-[#FBF7F0] md:grid md:grid-cols-2">
+                <div className="relative aspect-[16/10] md:order-last md:aspect-auto">
+                  <Image src={step.photo.src} alt={step.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+                </div>
+                <div className="p-7">
+                  <span className="display text-[54px] leading-none text-blaze">{step.n}</span>
+                  <h3 className="display mt-3 text-[36px] text-charcoal">{step.title}</h3>
+                  <p className="mt-2 text-[15px] text-umber">{step.body}</p>
+                </div>
               </article>
             ))}
           </div>

@@ -113,7 +113,7 @@ export default function InventoryExplorer() {
                 onClick={() => openManager()}
                 className="btn btn-ghost !px-3.5 !py-3 !text-[12px]"
               >
-                <LinkIcon className="h-3.5 w-3.5 text-brass-bright" aria-hidden="true" /> Owner Affiliate Manager
+                <LinkIcon className="h-3.5 w-3.5 text-brass-bright" aria-hidden="true" /> Partner Links
               </button>
             </div>
           </div>
