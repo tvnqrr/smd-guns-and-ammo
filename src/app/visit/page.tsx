@@ -4,6 +4,8 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { Reveal } from "@/components/ui/Reveal";
 import { SERVICE_AREA } from "@/lib/business";
 import { pageMetadata } from "@/lib/site";
+import { STORE_PHOTOS } from "@/data/media";
+import { ParallaxImage } from "@/components/motion/Scroll";
 
 export const metadata = pageMetadata(
   "/visit",
@@ -16,6 +18,7 @@ export default function VisitPage() {
     <>
       <PageHero
         eyebrow="Visit the counter"
+        image={{ src: STORE_PHOTOS["desert-range"].src, alt: "A range day in the Arizona desert, posted by the store", position: "50% 60%", credit: "The store's photo" }}
         title={
           <>
             South Bullard, <span className="text-blaze-grad">Goodyear.</span>
@@ -32,6 +35,22 @@ export default function VisitPage() {
         }
       />
       <VisitPanel />
+
+      <section className="relative h-[70svh] min-h-[420px]">
+        <ParallaxImage
+          src={STORE_PHOTOS["colt-el-gallo"].src}
+          alt="An engraved Colt resting on the SMD GUNS & AMMO shirt printed with the store address"
+          strength={90}
+          className="!absolute inset-0"
+          position="40% 45%"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-obsidian/60" />
+        <div className="wrap relative flex h-full flex-col justify-end pb-14">
+          <p className="eyebrow">3673 S Bullard Ave #122</p>
+          <p className="display mt-4 max-w-[14ch] text-[clamp(2.8rem,7vw,6rem)] text-bone">It&apos;s even on the shirt.</p>
+          <p className="mono mt-3 text-[10px] uppercase tracking-[0.18em] text-bone/70">The store&apos;s photo · @smd_gunsnammo</p>
+        </div>
+      </section>
 
       <section className="sandstone relative clip-x py-20">
         <div className="grid-schematic-ink pointer-events-none absolute inset-0" />

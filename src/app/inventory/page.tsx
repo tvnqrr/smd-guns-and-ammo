@@ -2,6 +2,7 @@ import PageHero from "@/components/ui/PageHero";
 import InventoryExplorer from "@/components/inventory/InventoryExplorer";
 import { INVENTORY, MAKERS, CALIBER_FILTERS } from "@/data/showroom";
 import { pageMetadata } from "@/lib/site";
+import { STORE_PHOTOS } from "@/data/media";
 
 export const metadata = pageMetadata(
   "/inventory",
@@ -20,12 +21,13 @@ export default function InventoryPage() {
     <>
       <PageHero
         eyebrow="Showroom inventory"
+        image={{ src: STORE_PHOTOS["hk-wall"].src, alt: "The HK wall at SMD GUNS & AMMO", credit: "The store's photo" }}
         title={
           <>
             The counter, <span className="text-blaze-grad">catalogued.</span>
           </>
         }
-        intro="Handguns, rifles, shotguns, optics and ammunition from eighteen makers. This is a sample showroom & special-order catalog — every price is “call for price”, availability is confirmed by phone, and firearms are transferred in person at the counter."
+        intro="Handguns, rifles, shotguns, optics and ammunition — every item shown with a real photo of that model, several taken by the store itself. This is a sample showroom & special-order catalog — every price is “call for price”, availability is confirmed by phone, and firearms are transferred in person at the counter."
         aside={
           <div className="grid grid-cols-3 overflow-hidden rounded-xl border border-line-brass bg-carbon/80">
             {STATS.map((s) => (

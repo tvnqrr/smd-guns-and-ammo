@@ -11,8 +11,7 @@ import {
   FLAGSHIP_BRANDS,
   type BrandCategory,
 } from "@/data/showroom";
-import Silhouette from "@/components/art/Silhouette";
-import { BallisticsGrid } from "@/components/art/Backdrops";
+import { RevealImage } from "@/components/motion/Scroll";
 import { Reveal } from "@/components/ui/Reveal";
 
 type FilterId = "all" | BrandCategory;
@@ -192,23 +191,26 @@ export default function BrandsDirectory() {
                         </Link>
                       </div>
                     </div>
-                    <div className="relative min-h-[240px] border-t border-line-bone bg-carbon-2 lg:col-span-5 lg:border-l lg:border-t-0">
-                      <BallisticsGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
-                      <div
-                        className="absolute inset-x-[14%] bottom-[22%] h-[20%] rounded-[50%]"
-                        style={{ background: "radial-gradient(closest-side, rgba(249,115,22,0.38), transparent)" }}
+                    <div className="relative min-h-[300px] border-t border-line-bone bg-carbon-2 lg:col-span-5 lg:border-l lg:border-t-0">
+                      <RevealImage
+                        src={b.photo.src}
+                        alt={`${b.name} — real photo`}
+                        sizes="(max-width: 1024px) 100vw, 40vw"
+                        position={b.photo.position}
+                        rounded={0}
+                        className="absolute inset-0"
                       />
-                      <Silhouette
-                        kind={b.art}
-                        className="absolute inset-[14%] h-[60%] w-[72%] drop-shadow-[0_20px_24px_rgba(0,0,0,0.6)]"
-                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent" />
                       <div className="absolute inset-x-5 bottom-5 flex flex-wrap gap-1.5">
                         {b.calibers.map((c) => (
-                          <span key={c} className="tag tag-brass !bg-obsidian/60">
+                          <span key={c} className="tag tag-brass !bg-obsidian/70">
                             {c}
                           </span>
                         ))}
                       </div>
+                      <p className="mono absolute right-5 top-5 rounded-full bg-obsidian/70 px-2.5 py-1 text-[9px] uppercase tracking-[0.16em] text-bone backdrop-blur-md">
+                        {b.photo.source === "store" ? "The store's photo" : "Licensed photo"}
+                      </p>
                     </div>
                   </article>
                 </Reveal>

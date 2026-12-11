@@ -5,6 +5,7 @@ import Departments from "@/components/services/Departments";
 import BriefBuilder from "@/components/services/BriefBuilder";
 import { DEPARTMENTS } from "@/lib/business";
 import { pageMetadata } from "@/lib/site";
+import { STORE_PHOTOS } from "@/data/media";
 
 export const metadata = pageMetadata(
   "/services",
@@ -17,6 +18,7 @@ export default function ServicesPage() {
     <>
       <PageHero
         eyebrow="FFL transfers & services"
+        image={{ src: STORE_PHOTOS["pcc-wall"].src, alt: "Pistol-caliber carbines on the wall at SMD GUNS & AMMO", position: "50% 40%", credit: "The store's photo" }}
         title={
           <>
             Transfers, orders <span className="text-blaze-grad">&amp; advice.</span>

@@ -6,7 +6,8 @@ import { ArrowRight, ArrowUpRight, Navigation } from "lucide-react";
 import { BUSINESS, DEPARTMENTS } from "@/lib/business";
 import { HOURS_SUMMARY } from "@/lib/hours";
 import { FEATURED_ITEMS } from "@/data/showroom";
-import { BallisticsGrid, TopoLines } from "@/components/art/Backdrops";
+import { ParallaxImage } from "@/components/motion/Scroll";
+import { STORE_PHOTOS } from "@/data/media";
 import { DepartmentGlyph } from "@/components/ui/Icons";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { SectionHead, popInGroup, popInItem, popInItemReduced } from "@/components/ui/Reveal";
@@ -47,7 +48,13 @@ export default function PopInShowcase() {
             variants={item}
             className="tactile ticks relative overflow-hidden rounded-xl border border-line-brass bg-carbon p-7 sm:p-9 lg:col-span-7"
           >
-            <BallisticsGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />
+            <ParallaxImage
+              src={STORE_PHOTOS["ak-wall"].src}
+              alt=""
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              className="pointer-events-none !absolute inset-0 opacity-25"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-carbon via-carbon/85 to-carbon/40" />
             <div className="relative">
               <p className="mono text-[10px] uppercase tracking-[0.22em] text-brass-bright">Showroom showcase</p>
               <h3 className="display mt-4 text-[clamp(2.4rem,5vw,3.8rem)] text-bone">
@@ -81,18 +88,18 @@ export default function PopInShowcase() {
             variants={item}
             className="tactile relative flex flex-col overflow-hidden rounded-xl border border-line-brass bg-carbon lg:col-span-5"
           >
-            <div className="relative h-48 overflow-hidden border-b border-line-bone bg-carbon-2">
-              <TopoLines className="pointer-events-none absolute inset-0 h-full w-full" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="ticks rounded-md border border-line-brass bg-obsidian/85 px-7 py-4 text-center">
-                  <p className="display text-[58px] leading-none text-bone">3673</p>
-                  <p className="mono mt-1.5 text-[10.5px] tracking-[0.28em] text-brass-bright">
-                    S BULLARD AVE · SUITE 122
-                  </p>
-                </div>
-              </div>
-              <p className="mono absolute bottom-3 left-4 text-[9.5px] tracking-[0.16em] text-sand">
-                33.4121° N · 112.3745° W
+            <div className="relative h-56 overflow-hidden border-b border-line-bone">
+              <ParallaxImage
+                src={STORE_PHOTOS["colt-el-gallo"].src}
+                alt="The SMD GUNS & AMMO shirt with the Bullard Avenue address, under an engraved Colt"
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                position="35% 40%"
+                strength={40}
+                className="!absolute inset-0"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-carbon via-transparent to-transparent" />
+              <p className="mono absolute bottom-3 left-4 text-[9.5px] uppercase tracking-[0.16em] text-bone/85">
+                The store&apos;s photo · 3673 S Bullard Ave
               </p>
             </div>
             <div className="flex flex-1 flex-col p-7">

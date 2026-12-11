@@ -2,6 +2,7 @@ import PageHero from "@/components/ui/PageHero";
 import BrandsDirectory from "@/components/brands/BrandsDirectory";
 import { BRAND_ROSTER, FLAGSHIP_BRANDS } from "@/data/showroom";
 import { pageMetadata } from "@/lib/site";
+import { STORE_PHOTOS } from "@/data/media";
 
 export const metadata = pageMetadata(
   "/brands",
@@ -14,6 +15,7 @@ export default function BrandsPage() {
     <>
       <PageHero
         eyebrow="Brands & distributors"
+        image={{ src: STORE_PHOTOS["ak-wall"].src, alt: "The AK wall at SMD GUNS & AMMO", credit: "The store's photo" }}
         title={
           <>
             Asked for <span className="text-blaze-grad">by name.</span>

@@ -3,130 +3,70 @@
  * ==========================================================
  * THIS IS THE ONLY PLACE THE CATALOG LIVES, and it is written to be swapped.
  *
- * Every entry is a real, factually named product a West Valley counter would
- * plausibly carry. NOTHING here says an item is in stock today, and there are
- * deliberately NO PRICES — availability and pricing change daily and are
- * confirmed at the counter or by phone.
+ * Every item is shown with a REAL photograph of that exact model: either the
+ * store's own Instagram photo (source "store") or a licensed photo from
+ * Wikimedia Commons / Openverse (source "licensed", credited on /credits).
+ * NOTHING here says an item is in stock today, and there are NO PRICES.
  *
- * Affiliate links
- * ---------------
- * `affiliateUrl` is what every visitor sees. It ships as `null` (no link) until
- * the owner supplies the real destination. The Owner Affiliate Manager on
- * /inventory lets him paste links and preview them, but those are saved in his
- * own browser only — to publish one for every visitor, put it here.
- *
- * Art
- * ---
- * Cards use technical silhouettes (`art`) rather than photos, so a card never
- * shows the wrong gun. Swap in real counter photos when the store sends them.
+ * `affiliateUrl` ships as `null` until the owner supplies the real link. The
+ * Owner Affiliate Manager only saves links in one browser — publish here.
  */
+
+import { CATALOG_PHOTOS, STORE_PHOTOS, type Photo } from "./media";
 
 export type InventoryCategory = "handguns" | "rifles" | "shotguns" | "optics" | "ammunition";
 
-export type ArtKind =
-  | "pistol-compact"
-  | "pistol-subcompact"
-  | "pistol-full"
-  | "pistol-competition"
-  | "rifle-ar"
-  | "rifle-bolt"
-  | "rifle-lever"
-  | "rifle-rimfire"
-  | "shotgun-pump"
-  | "shotgun-semi"
-  | "optic-reflex"
-  | "optic-lpvo"
-  | "ammo-pistol"
-  | "ammo-rifle"
-  | "ammo-rimfire";
-
-export const MAKERS = [
-  "Glock",
-  "SIG Sauer",
-  "Smith & Wesson",
-  "Ruger",
-  "Daniel Defense",
-  "CZ",
-  "Springfield Armory",
-  "Mossberg",
-  "Benelli",
-  "Henry",
-  "Savage",
-  "Holosun",
-  "Trijicon",
-  "Vortex",
-  "Federal",
-  "Winchester",
-  "CCI",
-  "Hornady",
-] as const;
-
-export type Maker = (typeof MAKERS)[number];
+export type ItemPhoto = Photo & {
+  source: "store" | "licensed";
+  /** "cover" fills the frame; "contain" keeps long guns whole on a blurred stage. */
+  fit: "cover" | "contain";
+  position?: string;
+  /** Link to the store's Instagram post for store photos. */
+  post?: string;
+  /** Photographer for licensed photos (full credit on /credits). */
+  author?: string;
+};
 
 export type Spec = { label: string; value: string };
 
 export type InventoryItem = {
   id: string;
   name: string;
-  brand: Maker;
+  brand: string;
   category: InventoryCategory;
-  /** Display caliber / gauge, or "—" for optics. */
   caliber: string;
   summary: string;
-  /** Three headline specs shown on the card. */
   specs: Spec[];
-  /** Caliber, mount, footprint and platform details for the detail modal. */
   details: Spec[];
-  /** Counter notes — factual, no claims about stock. */
   platformNotes: string[];
-  art: ArtKind;
-  /** Published affiliate destination for every visitor. null = not set yet. */
+  photo: ItemPhoto;
   affiliateUrl: string | null;
-  /** Label for the partner retailer behind the link. */
   partnerLabel: string;
   featured?: boolean;
 };
 
 const PARTNER = "Partner retailer";
 
+function licensed(key: string, fit: "cover" | "contain" = "cover", position?: string): ItemPhoto {
+  const p = CATALOG_PHOTOS[key];
+  return { src: p.src, w: p.w, h: p.h, source: "licensed", fit, position, author: p.author };
+}
+
+function store(key: string, position?: string): ItemPhoto {
+  const p = STORE_PHOTOS[key];
+  return { src: p.src, w: p.w, h: p.h, source: "store", fit: "cover", position, post: p.post };
+}
+
 export const INVENTORY: InventoryItem[] = [
+  /* ---------------- Handguns ---------------- */
   {
-    id: "glock-19-gen5-mos",
-    name: "Glock 19 Gen5 MOS",
+    id: "glock-43x-mos",
+    name: "Glock 43X MOS",
     brand: "Glock",
     category: "handguns",
     caliber: "9mm",
     summary:
-      "The compact Glock most people end up comparing everything else against. Gen5 trigger and barrel, and the MOS cut takes a red dot without gunsmithing.",
-    specs: [
-      { label: "Action", value: "Striker-fired" },
-      { label: "Capacity", value: "15+1 standard" },
-      { label: "Barrel", value: "4.02 in" },
-    ],
-    details: [
-      { label: "Caliber", value: "9×19mm Parabellum" },
-      { label: "Optic mount", value: "MOS slide cut with adapter plates" },
-      { label: "Controls", value: "Ambidextrous slide stop, reversible mag catch" },
-      { label: "Frame", value: "Polymer, no finger grooves" },
-    ],
-    platformNotes: [
-      "Gen5 Marksman barrel and a flatter-feeling trigger than earlier generations.",
-      "The MOS cut takes a red dot through adapter plates — bring your optic and we'll talk through plate fit.",
-      "The size most people should handle first, then compare everything else against.",
-    ],
-    art: "pistol-compact",
-    affiliateUrl: null,
-    partnerLabel: PARTNER,
-    featured: true,
-  },
-  {
-    id: "glock-43x",
-    name: "Glock 43X",
-    brand: "Glock",
-    category: "handguns",
-    caliber: "9mm",
-    summary:
-      "Slimline frame with a full-length grip — a common first carry pistol for people with smaller hands.",
+      "Slimline 9mm with a full-length grip and an optic-ready MOS slide. The store posted these back on the counter — call to check today's count.",
     specs: [
       { label: "Action", value: "Striker-fired" },
       { label: "Capacity", value: "10+1 standard" },
@@ -134,16 +74,45 @@ export const INVENTORY: InventoryItem[] = [
     ],
     details: [
       { label: "Caliber", value: "9×19mm Parabellum" },
+      { label: "Optic mount", value: "MOS cut for micro red dots" },
       { label: "Profile", value: "Slimline carry frame" },
-      { label: "Optic mount", value: "Not cut — the 43X MOS variant is" },
-      { label: "Use", value: "Concealed carry" },
+      { label: "Photo", value: "The store's own counter shot" },
     ],
     platformNotes: [
-      "Roughly single-stack width with a full-length grip, so it carries thin and shoots bigger.",
-      "Want an optic? Ask for the 43X MOS — it can be special-ordered.",
-      "A good one to compare side by side with the P365 XL and Hellcat Pro.",
+      "Roughly single-stack width with a full-length grip.",
+      "MOS slide takes a micro red dot without gunsmithing.",
+      "Posted by the store as back in stock — availability changes, so call first.",
     ],
-    art: "pistol-subcompact",
+    photo: store("glock-43x-mos", "50% 55%"),
+    affiliateUrl: null,
+    partnerLabel: PARTNER,
+    featured: true,
+  },
+  {
+    id: "glock-19-gen4",
+    name: "Glock 19 Gen4",
+    brand: "Glock",
+    category: "handguns",
+    caliber: "9mm",
+    summary:
+      "The compact Glock most people end up comparing everything else against — the Gen4 with interchangeable backstraps and the dual recoil spring.",
+    specs: [
+      { label: "Action", value: "Striker-fired" },
+      { label: "Capacity", value: "15+1 standard" },
+      { label: "Barrel", value: "4.02 in" },
+    ],
+    details: [
+      { label: "Caliber", value: "9×19mm Parabellum" },
+      { label: "Grip", value: "Interchangeable backstraps" },
+      { label: "Recoil system", value: "Dual recoil spring assembly" },
+      { label: "Optic mount", value: "Not cut — MOS versions exist" },
+    ],
+    platformNotes: [
+      "The size most people should handle first.",
+      "Gen4 frame texture and backstraps let you tune the grip.",
+      "Compare it against the 43X and P365 XL at the counter.",
+    ],
+    photo: licensed("glock-19-gen4"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
@@ -163,15 +132,15 @@ export const INVENTORY: InventoryItem[] = [
     details: [
       { label: "Caliber", value: "9×19mm Parabellum" },
       { label: "Optic mount", value: "Optic-ready slide, RMSc footprint" },
-      { label: "Trigger", value: "Flat-blade from the factory" },
+      { label: "Trigger", value: "Flat-blade" },
       { label: "Use", value: "Concealed carry" },
     ],
     platformNotes: [
-      "Longer XL slide and grip than the original P365 for a fuller hold.",
-      "Slide is cut for micro red dots on the RMSc footprint.",
+      "Longer XL slide and grip than the original P365.",
+      "Slide is cut for micro red dots.",
       "One of the most-handled pistols at any carry counter.",
     ],
-    art: "pistol-subcompact",
+    photo: licensed("sig-p365-xl"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
     featured: true,
@@ -183,7 +152,7 @@ export const INVENTORY: InventoryItem[] = [
     category: "handguns",
     caliber: "9mm",
     summary:
-      "Built around a serialized fire-control unit, so the grip module and slide can change around it as your needs change.",
+      "Built around a serialized fire-control unit, so grip module and slide can change around it as your needs change.",
     specs: [
       { label: "Action", value: "Striker-fired" },
       { label: "Capacity", value: "17+1 standard" },
@@ -193,70 +162,68 @@ export const INVENTORY: InventoryItem[] = [
       { label: "Caliber", value: "9×19mm Parabellum" },
       { label: "Optic mount", value: "Optic-ready X-Series slide" },
       { label: "System", value: "Serialized fire-control unit" },
-      { label: "Grip", value: "X-Series, high beavertail" },
+      { label: "Lineage", value: "U.S. Army M17 / M18 family" },
     ],
     platformNotes: [
-      "The serialized part is the fire-control unit — grips and slides swap around it.",
-      "Shares its lineage with the U.S. Army's M17 and M18 service pistols.",
+      "Grips and slides swap around the fire-control unit.",
       "Full-size grip on a carry-length slide.",
+      "Pictured in coyote finish.",
     ],
-    art: "pistol-compact",
+    photo: licensed("sig-p320-xcarry"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
   {
-    id: "sw-shield-plus",
-    name: "Smith & Wesson M&P9 Shield Plus",
+    id: "sw-mp-shield",
+    name: "Smith & Wesson M&P9 Shield",
     brand: "Smith & Wesson",
     category: "handguns",
     caliber: "9mm",
-    summary:
-      "Thin micro-compact carry pistol with a flat-face trigger and noticeably more capacity than the original Shield.",
+    summary: "The thin single-stack carry pistol that put the M&P line in a lot of waistbands.",
     specs: [
       { label: "Action", value: "Striker-fired" },
-      { label: "Capacity", value: "10+1 / 13+1" },
+      { label: "Capacity", value: "7+1 / 8+1" },
       { label: "Barrel", value: "3.1 in" },
     ],
     details: [
       { label: "Caliber", value: "9×19mm Parabellum" },
-      { label: "Trigger", value: "Flat-face with tactile reset" },
-      { label: "Optic mount", value: "Optics-ready variants available" },
-      { label: "Use", value: "Concealed carry" },
+      { label: "Profile", value: "Single-stack, thin" },
+      { label: "Magazines", value: "Flush and extended" },
+      { label: "Successors", value: "Shield Plus, Shield M2.0" },
     ],
     platformNotes: [
-      "Ships with flush and extended magazines on most configurations.",
-      "Thin enough for appendix or strong-side inside-the-waistband carry.",
-      "Optics-ready versions can be special-ordered.",
+      "Thin enough for appendix or strong-side carry.",
+      "Ask about the Shield Plus if you want more capacity in the same size.",
+      "Pictured with the extended magazine.",
     ],
-    art: "pistol-subcompact",
+    photo: licensed("sw-mp-shield"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
   {
-    id: "springfield-hellcat-pro",
-    name: "Springfield Armory Hellcat Pro",
+    id: "springfield-hellcat",
+    name: "Springfield Armory Hellcat",
     brand: "Springfield Armory",
     category: "handguns",
     caliber: "9mm",
-    summary:
-      "A longer grip and slide than the standard Hellcat, which makes it easier to shoot well while staying carryable.",
+    summary: "Micro-compact 9mm with a big capacity for its size. Pictured in the desert FDE finish.",
     specs: [
       { label: "Action", value: "Striker-fired" },
-      { label: "Capacity", value: "15+1 standard" },
-      { label: "Barrel", value: "3.7 in" },
+      { label: "Capacity", value: "11+1 / 13+1" },
+      { label: "Barrel", value: "3.0 in" },
     ],
     details: [
       { label: "Caliber", value: "9×19mm Parabellum" },
-      { label: "Optic mount", value: "OSP slide, micro red dot cut" },
-      { label: "Sights", value: "U-Dot front sight" },
-      { label: "Use", value: "Carry and range" },
+      { label: "Optic mount", value: "OSP models are cut for red dots" },
+      { label: "Grip", value: "Adaptive grip texture" },
+      { label: "Use", value: "Deep concealment" },
     ],
     platformNotes: [
-      "OSP slides are cut for micro red dots from the factory.",
-      "Adaptive grip texture that holds without chewing through a shirt.",
-      "Compare it against the P365 XL — similar size, different feel.",
+      "Flush and extended magazines.",
+      "OSP slides take a micro red dot.",
+      "Compare with the P365 XL — similar job, different feel.",
     ],
-    art: "pistol-compact",
+    photo: licensed("springfield-hellcat"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
@@ -266,8 +233,7 @@ export const INVENTORY: InventoryItem[] = [
     brand: "CZ",
     category: "handguns",
     caliber: "9mm",
-    summary:
-      "Heavy all-steel competition pistol. Not a carry gun — it's here because match shooters keep asking for it.",
+    summary: "Heavy all-steel competition pistol. Not a carry gun — match shooters ask for it by name.",
     specs: [
       { label: "Action", value: "Hammer-fired SA/DA" },
       { label: "Capacity", value: "17+1 standard" },
@@ -275,75 +241,134 @@ export const INVENTORY: InventoryItem[] = [
     ],
     details: [
       { label: "Caliber", value: "9×19mm Parabellum" },
-      { label: "Frame", value: "All steel, roughly 46 oz unloaded" },
+      { label: "Frame", value: "All steel, roughly 46 oz" },
       { label: "Safety", value: "Ambidextrous manual safety" },
       { label: "Use", value: "USPSA / IDPA-style competition" },
     ],
     platformNotes: [
-      "The weight soaks up recoil, which is the point on a match gun.",
+      "The weight soaks up recoil.",
       "Lineage runs straight back to the CZ 75.",
-      "Usually a special order — call and we'll check distributor availability.",
+      "Usually a special order — call and we'll check distributors.",
     ],
-    art: "pistol-competition",
+    photo: licensed("cz-shadow-2", "contain"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
   {
-    id: "dd-ddm4-v7",
-    name: "Daniel Defense DDM4 V7",
-    brand: "Daniel Defense",
-    category: "rifles",
-    caliber: "5.56 NATO",
+    id: "beretta-92-50-years",
+    name: "Beretta 92 — 50 Years of the 90 Series",
+    brand: "Beretta",
+    category: "handguns",
+    caliber: "9mm",
     summary:
-      "Cold hammer-forged barrel and Daniel Defense's own rail and furniture — the reference point when people ask what a premium AR feels like.",
+      "Limited edition engraved \"Celebrating 50 Years of the 90 Series\", No. 1174 of 1,526 — photographed in its case at the counter.",
     specs: [
-      { label: "Platform", value: "AR-15, direct impingement" },
-      { label: "Barrel", value: "16 in CHF" },
-      { label: "Rail", value: "15 in M-LOK" },
+      { label: "Action", value: "DA/SA" },
+      { label: "Edition", value: "1,526 made" },
+      { label: "Caliber", value: "9mm" },
     ],
     details: [
-      { label: "Caliber", value: "5.56×45mm NATO" },
-      { label: "Gas system", value: "Mid-length" },
-      { label: "Twist", value: "1:7" },
-      { label: "Optic mount", value: "Continuous top Picatinny rail" },
+      { label: "Engraving", value: "Celebrating 50 Years of the 90 Series" },
+      { label: "Number shown", value: "1174 of 1526" },
+      { label: "Platform", value: "Beretta 92" },
+      { label: "Photo", value: "The store's own counter shot" },
     ],
     platformNotes: [
-      "Cold hammer-forged, chrome-moly vanadium barrel.",
-      "Free-floating 15-inch M-LOK rail with a continuous top rail for optics.",
-      "Daniel Defense buttstock and pistol grip from the factory.",
+      "A collector piece — ask whether this one is still at the counter.",
+      "Ships in its presentation case.",
+      "Serial number blurred in the photo.",
     ],
-    art: "rifle-ar",
+    photo: store("beretta-92-limited", "50% 60%"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
     featured: true,
   },
   {
-    id: "sw-mp15-sport-3",
-    name: "Smith & Wesson M&P15 Sport III",
-    brand: "Smith & Wesson",
-    category: "rifles",
-    caliber: "5.56 NATO",
+    id: "colt-38-super-el-gallo",
+    name: "Colt 38 Super \"El Gallo\"",
+    brand: "Colt",
+    category: "handguns",
+    caliber: ".38 Super",
     summary:
-      "The straightforward entry into the AR platform — optic-ready, M-LOK handguard, and nothing you have to replace on day one.",
+      "Engraved custom Colt 38 Super — the store posted it as number 1 of 25. Photographed on an SMD shirt at the counter.",
     specs: [
-      { label: "Platform", value: "AR-15, direct impingement" },
-      { label: "Barrel", value: "16 in" },
-      { label: "Rail", value: "M-LOK free-float" },
+      { label: "Platform", value: "1911" },
+      { label: "Run", value: "No. 1 of 25" },
+      { label: "Finish", value: "Engraved custom" },
     ],
     details: [
-      { label: "Caliber", value: "5.56×45mm NATO / .223 Rem" },
-      { label: "Twist", value: "1:8" },
-      { label: "Upper", value: "Flat-top with forward assist" },
-      { label: "Optic mount", value: "Top Picatinny rail" },
+      { label: "Caliber", value: ".38 Super" },
+      { label: "Maker", value: "Colt" },
+      { label: "Status", value: "Collector piece — call" },
+      { label: "Photo", value: "The store's own counter shot" },
     ],
     platformNotes: [
-      "Free-float M-LOK handguard and an optic-ready flat-top.",
-      "Forward assist and dust cover included.",
-      "A no-surprises first rifle.",
+      "One of a 25-piece run, per the store.",
+      "Collector pieces move fast — call before you drive in.",
+      "Ask about the other engraved Colts the store has shown.",
     ],
-    art: "rifle-ar",
+    photo: store("colt-el-gallo", "55% 60%"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
+  },
+  {
+    id: "ruger-mark-iv-2245-lite",
+    name: "Ruger Mark IV 22/45 Lite",
+    brand: "Ruger",
+    category: "handguns",
+    caliber: ".22 LR",
+    summary:
+      "Rimfire pistol with an aluminum receiver and a threaded barrel — cheap to shoot and quiet with a can. Pictured with an optic and suppressor.",
+    specs: [
+      { label: "Action", value: "Semi-auto rimfire" },
+      { label: "Capacity", value: "10+1" },
+      { label: "Barrel", value: "4.4 in, threaded" },
+    ],
+    details: [
+      { label: "Caliber", value: ".22 Long Rifle" },
+      { label: "Receiver", value: "Aluminum, ventilated" },
+      { label: "Takedown", value: "One-button" },
+      { label: "Optic mount", value: "Top rail" },
+    ],
+    platformNotes: [
+      "The store has shown Ruger .22 pairs on the wall, suppressed.",
+      "One-button takedown makes cleaning easy.",
+      "A great first pistol for new shooters.",
+    ],
+    photo: licensed("ruger-mark-iv-2245", "contain"),
+    affiliateUrl: null,
+    partnerLabel: PARTNER,
+  },
+
+  /* ---------------- Rifles ---------------- */
+  {
+    id: "fn-ps90",
+    name: "FN PS90",
+    brand: "FN",
+    category: "rifles",
+    caliber: "5.7×28mm",
+    summary:
+      "Bullpup carbine with the top-mounted 50-round magazine, photographed at the counter with boxes of FNH 5.7×28mm.",
+    specs: [
+      { label: "Action", value: "Semi-auto bullpup" },
+      { label: "Magazine", value: "50-round top-mounted" },
+      { label: "Barrel", value: "16 in" },
+    ],
+    details: [
+      { label: "Caliber", value: "5.7×28mm" },
+      { label: "Ammo pictured", value: "FNH USA 5.7×28mm" },
+      { label: "Ejection", value: "Downward" },
+      { label: "Photo", value: "The store's own counter shot" },
+    ],
+    platformNotes: [
+      "Fully ambidextrous with downward ejection.",
+      "Ask the counter about 5.7×28mm availability.",
+      "Pictured in FDE.",
+    ],
+    photo: store("fn-ps90", "50% 55%"),
+    affiliateUrl: null,
+    partnerLabel: PARTNER,
+    featured: true,
   },
   {
     id: "ruger-ar-556",
@@ -351,25 +376,105 @@ export const INVENTORY: InventoryItem[] = [
     brand: "Ruger",
     category: "rifles",
     caliber: "5.56 NATO",
-    summary:
-      "American-built AR at the accessible end of the rack. A common first rifle and a common truck gun.",
+    summary: "American-built AR at the accessible end of the rack — a common first rifle and a common truck gun.",
     specs: [
-      { label: "Platform", value: "AR-15, direct impingement" },
+      { label: "Platform", value: "AR-15, DI" },
       { label: "Barrel", value: "16.1 in" },
       { label: "Stock", value: "Six-position" },
     ],
     details: [
       { label: "Caliber", value: "5.56×45mm NATO" },
-      { label: "Barrel", value: "Cold hammer-forged chrome-moly" },
+      { label: "Barrel", value: "Cold hammer-forged" },
       { label: "Twist", value: "1:8" },
       { label: "Optic mount", value: "Top Picatinny rail" },
     ],
     platformNotes: [
       "Cold hammer-forged barrel at an entry-level price point.",
-      "Six-position collapsible stock adjusts to the shooter.",
-      "Easy to upgrade later — handguards, triggers, optics.",
+      "Six-position stock adjusts to the shooter.",
+      "Easy to upgrade later.",
     ],
-    art: "rifle-ar",
+    photo: licensed("ruger-ar-556", "contain"),
+    affiliateUrl: null,
+    partnerLabel: PARTNER,
+  },
+  {
+    id: "sw-mp15",
+    name: "Smith & Wesson M&P15",
+    brand: "Smith & Wesson",
+    category: "rifles",
+    caliber: "5.56 NATO",
+    summary: "The straightforward way into the AR platform, from the maker of the M&P pistols.",
+    specs: [
+      { label: "Platform", value: "AR-15, DI" },
+      { label: "Barrel", value: "16 in" },
+      { label: "Upper", value: "Flat-top" },
+    ],
+    details: [
+      { label: "Caliber", value: "5.56×45mm NATO / .223 Rem" },
+      { label: "Stock", value: "Six-position" },
+      { label: "Front sight", value: "A2-style post" },
+      { label: "Optic mount", value: "Top Picatinny rail" },
+    ],
+    platformNotes: [
+      "Current Sport III models add a free-float M-LOK handguard.",
+      "A no-surprises first rifle.",
+      "Ask about optic pairings at the counter.",
+    ],
+    photo: licensed("sw-mp15", "contain"),
+    affiliateUrl: null,
+    partnerLabel: PARTNER,
+  },
+  {
+    id: "ruger-precision-308",
+    name: "Ruger Precision Rifle .308",
+    brand: "Ruger",
+    category: "rifles",
+    caliber: ".308 Win",
+    summary: "Bolt-action precision chassis rifle with an adjustable folding stock and the Ruger Marksman trigger.",
+    specs: [
+      { label: "Action", value: "Bolt-action" },
+      { label: "Barrel", value: "20 in" },
+      { label: "Trigger", value: "Marksman Adjustable" },
+    ],
+    details: [
+      { label: "Caliber", value: ".308 Winchester" },
+      { label: "Magazine", value: "AICS-pattern detachable" },
+      { label: "Stock", value: "Folding, adjustable" },
+      { label: "Pictured", value: "Gen 1" },
+    ],
+    platformNotes: [
+      "Adjustable length of pull and comb height.",
+      "Top rail ready for a scope and rings.",
+      "Ask about scope pairings for longer range.",
+    ],
+    photo: licensed("ruger-precision-308", "contain"),
+    affiliateUrl: null,
+    partnerLabel: PARTNER,
+  },
+  {
+    id: "springfield-m1a-nm",
+    name: "Springfield Armory M1A National Match",
+    brand: "Springfield Armory",
+    category: "rifles",
+    caliber: ".308 Win",
+    summary: "Walnut-stocked semi-auto in .308 with the heavier National Match barrel. Pictured scoped.",
+    specs: [
+      { label: "Action", value: "Semi-auto, gas" },
+      { label: "Barrel", value: "22 in National Match" },
+      { label: "Stock", value: "Walnut" },
+    ],
+    details: [
+      { label: "Caliber", value: ".308 Winchester / 7.62×51" },
+      { label: "Magazine", value: "10-round detachable" },
+      { label: "Sights", value: "National Match sights" },
+      { label: "Lineage", value: "M14 pattern" },
+    ],
+    platformNotes: [
+      "M14-pattern rifle built for accuracy.",
+      "Pictured with an optic and cheek riser.",
+      "Usually a special order — ask the counter.",
+    ],
+    photo: licensed("springfield-m1a", "contain"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
@@ -379,8 +484,7 @@ export const INVENTORY: InventoryItem[] = [
     brand: "Ruger",
     category: "rifles",
     caliber: ".22 LR",
-    summary:
-      "In production since 1964 and still the rifle most first-time shooters learn on. Cheap to feed, endlessly customizable.",
+    summary: "In production since 1964 and still the rifle most first-time shooters learn on.",
     specs: [
       { label: "Action", value: "Semi-auto rimfire" },
       { label: "Capacity", value: "10-round rotary" },
@@ -389,43 +493,15 @@ export const INVENTORY: InventoryItem[] = [
     details: [
       { label: "Caliber", value: ".22 Long Rifle" },
       { label: "Magazine", value: "Flush 10-round rotary" },
-      { label: "Optic mount", value: "Scope base adapter included" },
+      { label: "Stock", value: "Hardwood carbine" },
       { label: "Use", value: "Training, plinking, small game" },
     ],
     platformNotes: [
-      "In continuous production since 1964.",
-      "The rotary magazine sits flush with the stock.",
-      "Enormous aftermarket — stocks, barrels, triggers.",
+      "Continuous production since 1964.",
+      "Rotary magazine sits flush.",
+      "Huge aftermarket for stocks, barrels and triggers.",
     ],
-    art: "rifle-rimfire",
-    affiliateUrl: null,
-    partnerLabel: PARTNER,
-  },
-  {
-    id: "savage-110-tactical",
-    name: "Savage 110 Tactical",
-    brand: "Savage",
-    category: "rifles",
-    caliber: ".308 Win",
-    summary:
-      "Bolt-action precision rifle with Savage's adjustable AccuTrigger and an AccuFit stock you set to your own length of pull.",
-    specs: [
-      { label: "Action", value: "Bolt-action" },
-      { label: "Trigger", value: "AccuTrigger" },
-      { label: "Stock", value: "AccuFit" },
-    ],
-    details: [
-      { label: "Caliber", value: ".308 Winchester" },
-      { label: "Barrel", value: "Threaded heavy barrel" },
-      { label: "Magazine", value: "Detachable box" },
-      { label: "Optic mount", value: "One-piece Picatinny rail" },
-    ],
-    platformNotes: [
-      "User-adjustable AccuTrigger.",
-      "AccuFit inserts set length of pull and comb height.",
-      "Ask us about scope and ring pairings for the rail.",
-    ],
-    art: "rifle-bolt",
+    photo: licensed("ruger-1022", "contain"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
@@ -435,8 +511,7 @@ export const INVENTORY: InventoryItem[] = [
     brand: "Henry",
     category: "rifles",
     caliber: ".22 LR",
-    summary:
-      "Lever-action rimfire with a polished Brasslite receiver and American walnut. The one people take off the rack just to look at.",
+    summary: "Lever-action rimfire with a polished Brasslite receiver and American walnut.",
     specs: [
       { label: "Action", value: "Lever-action" },
       { label: "Capacity", value: "16 rds .22 LR" },
@@ -450,49 +525,49 @@ export const INVENTORY: InventoryItem[] = [
     ],
     platformNotes: [
       "Tube magazine under the barrel.",
-      "Octagonal barrel and polished Brasslite receiver.",
       "A popular gift and first rifle.",
+      "Octagonal barrel and brass receiver.",
     ],
-    art: "rifle-lever",
+    photo: licensed("henry-golden-boy", "contain"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
+
+  /* ---------------- Shotguns ---------------- */
   {
-    id: "mossberg-500-field",
+    id: "mossberg-500",
     name: "Mossberg 500 Field",
     brand: "Mossberg",
     category: "shotguns",
     caliber: "12 Gauge",
-    summary:
-      "Pump-action workhorse with the top-tang safety that works the same whichever hand you shoot with.",
+    summary: "Pump-action workhorse with a top-tang safety. Pictured with a second barrel — they swap without tools.",
     specs: [
       { label: "Action", value: "Pump-action" },
       { label: "Chamber", value: "3 in" },
-      { label: "Barrel", value: "Vent-rib field" },
+      { label: "Barrels", value: "Swap without tools" },
     ],
     details: [
       { label: "Gauge", value: "12 gauge" },
       { label: "Safety", value: "Top-tang, ambidextrous" },
       { label: "Operation", value: "Dual extractors, twin action bars" },
-      { label: "Barrels", value: "Swap without tools" },
+      { label: "Stock", value: "Wood (pictured)" },
     ],
     platformNotes: [
-      "Top-tang safety is the same for left- and right-handed shooters.",
-      "Barrels swap without tools.",
-      "Field, clays and home-defense configurations exist on the same platform.",
+      "Same safety for left- and right-handed shooters.",
+      "Field, clays and home-defense barrels on one receiver.",
+      "Pictured with two barrels.",
     ],
-    art: "shotgun-pump",
+    photo: licensed("mossberg-500", "contain"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
   {
-    id: "benelli-m4-tactical",
-    name: "Benelli M4 Tactical",
+    id: "benelli-m4",
+    name: "Benelli M4",
     brand: "Benelli",
     category: "shotguns",
     caliber: "12 Gauge",
-    summary:
-      "Gas-operated semi-automatic built to run hard. Special order more often than not — ask and we'll check distributor availability.",
+    summary: "Gas-operated semi-auto built to run hard. Pictured in its British service configuration (L128A1).",
     specs: [
       { label: "Action", value: "Semi-auto, ARGO gas" },
       { label: "Chamber", value: "3 in" },
@@ -502,54 +577,26 @@ export const INVENTORY: InventoryItem[] = [
       { label: "Gauge", value: "12 gauge" },
       { label: "Sights", value: "Ghost-ring" },
       { label: "Optic mount", value: "Picatinny rail on receiver" },
-      { label: "Service", value: "Adopted by the USMC as the M1014" },
+      { label: "Service", value: "USMC M1014 / British L128A1" },
     ],
     platformNotes: [
       "ARGO auto-regulating gas operation.",
-      "Ghost-ring sights with a receiver rail for an optic.",
-      "Frequently a special order — we'll check distributor availability.",
+      "Frequently a special order.",
+      "We'll check distributor availability for you.",
     ],
-    art: "shotgun-semi",
+    photo: licensed("benelli-m4", "contain"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
+
+  /* ---------------- Optics ---------------- */
   {
-    id: "holosun-507c-x2",
-    name: "Holosun 507C X2",
-    brand: "Holosun",
-    category: "optics",
-    caliber: "—",
-    summary:
-      "Open-emitter pistol red dot with a selectable circle-dot reticle and solar backup. One of the most-fitted optics on the bench.",
-    specs: [
-      { label: "Type", value: "Open reflex" },
-      { label: "Reticle", value: "2 MOA dot / 32 MOA circle" },
-      { label: "Footprint", value: "RMR" },
-    ],
-    details: [
-      { label: "Power", value: "Side-loading battery + solar failsafe" },
-      { label: "Feature", value: "Shake Awake motion sensing" },
-      { label: "Housing", value: "7075 aluminum" },
-      { label: "Fits", value: "RMR-cut slides and plates" },
-    ],
-    platformNotes: [
-      "Multi-reticle system: dot, circle, or both.",
-      "Side-loading battery — no need to pull the optic to change it.",
-      "Bring the slide in and we'll confirm footprint and plate fit.",
-    ],
-    art: "optic-reflex",
-    affiliateUrl: null,
-    partnerLabel: PARTNER,
-    featured: true,
-  },
-  {
-    id: "trijicon-rmr-type-2",
+    id: "trijicon-rmr",
     name: "Trijicon RMR Type 2",
     brand: "Trijicon",
     category: "optics",
     caliber: "—",
-    summary:
-      "Forged aluminum housing designed to take abuse on a slide. The footprint much of the industry now cuts for.",
+    summary: "Forged aluminum housing built to take abuse on a slide. Pictured mounted on a Smith & Wesson M&P.",
     specs: [
       { label: "Type", value: "Open reflex" },
       { label: "Reticle", value: "LED dot" },
@@ -557,185 +604,134 @@ export const INVENTORY: InventoryItem[] = [
     ],
     details: [
       { label: "Housing", value: "Forged 7075-T6 aluminum" },
-      { label: "Brightness", value: "Adjustable LED, manual and auto" },
+      { label: "Brightness", value: "Adjustable LED" },
       { label: "Fits", value: "RMR-cut slides and plates" },
       { label: "Use", value: "Duty and carry pistols" },
     ],
     platformNotes: [
-      "Housing shape is designed to deflect impact away from the lens.",
       "The footprint many slide cuts are built around.",
-      "Ask about dot size options when you order.",
+      "Bring your slide in to confirm plate fit.",
+      "Ask about dot size options.",
     ],
-    art: "optic-reflex",
+    photo: licensed("trijicon-rmr", "cover", "45% 45%"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
+    featured: true,
   },
   {
-    id: "vortex-strike-eagle-1-6",
-    name: "Vortex Strike Eagle 1-6x24",
-    brand: "Vortex",
+    id: "eotech-hws",
+    name: "EOTech Holographic Weapon Sight",
+    brand: "EOTech",
     category: "optics",
     caliber: "—",
-    summary:
-      "Low-power variable that works at 1× like a red dot and gets you to 6× when you need to identify something further out.",
+    summary: "Holographic sight with the big ring-and-dot reticle — fast at close range. Pictured on an AR.",
     specs: [
-      { label: "Type", value: "LPVO 1–6×24" },
-      { label: "Tube", value: "30 mm" },
-      { label: "Reticle", value: "Illuminated BDC" },
+      { label: "Type", value: "Holographic" },
+      { label: "Reticle", value: "Ring + dot" },
+      { label: "Mount", value: "Picatinny" },
     ],
     details: [
-      { label: "Focal plane", value: "Second focal plane" },
-      { label: "Mount", value: "30 mm cantilever mount" },
-      { label: "Warranty", value: "Vortex VIP lifetime" },
-      { label: "Pairs with", value: "AR-15 / AR-10 flat-tops" },
+      { label: "Pairs with", value: "AR-15 flat-tops" },
+      { label: "Magnifier", value: "Compatible with flip magnifiers" },
+      { label: "Models", value: "EXPS / XPS series" },
+      { label: "Use", value: "Close to mid range" },
     ],
     platformNotes: [
-      "True 1× at the low end for both-eyes-open use.",
-      "Illuminated BDC reticle in the second focal plane.",
-      "Pairs naturally with the ARs on the rack.",
+      "Both-eyes-open sighting.",
+      "Ask about magnifier pairings.",
+      "Model pictured may differ from current stock.",
     ],
-    art: "optic-lpvo",
+    photo: licensed("eotech-hws", "cover"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
+
+  /* ---------------- Ammunition ---------------- */
   {
-    id: "federal-american-eagle-9mm",
-    name: "Federal American Eagle 9mm 115gr FMJ",
-    brand: "Federal",
+    id: "magtech-9mm-bulk",
+    name: "Magtech 9mm Luger 115gr FMJ — bulk cases",
+    brand: "Magtech",
     category: "ammunition",
     caliber: "9mm",
     summary:
-      "The box and bulk practice load that moves most. Clean enough for a long range session.",
+      "Bulk cases stacked at the counter — the store posted a 9mm and 7.62×39 restock with Magtech, Winchester and TelaAmmo cases.",
     specs: [
-      { label: "Bullet", value: "115 gr FMJ" },
-      { label: "Use", value: "Target & practice" },
-      { label: "Case", value: "Brass, reloadable" },
+      { label: "Load", value: "115 gr FMJ (9A)" },
+      { label: "Packaging", value: "Bulk cases" },
+      { label: "Use", value: "Range & practice" },
     ],
     details: [
       { label: "Caliber", value: "9mm Luger" },
-      { label: "Primer", value: "Boxer" },
-      { label: "Packaging", value: "Box and bulk" },
+      { label: "Also pictured", value: "Winchester, TelaAmmo cases" },
       { label: "Quantity", value: "Confirmed against live stock" },
+      { label: "Photo", value: "The store's own counter shot" },
     ],
     platformNotes: [
-      "Brass-cased and boxer-primed.",
-      "Our most common practice load request.",
-      "Call for a live count before driving in for bulk.",
+      "Bulk moves fast — call for a live count.",
+      "7.62×39 came in on the same restock.",
+      "In-store purchase only.",
     ],
-    art: "ammo-pistol",
+    photo: store("bulk-ammo", "50% 45%"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
   {
     id: "federal-hst-9mm",
-    name: "Federal Premium HST 9mm 124gr",
+    name: "Federal Premium HST 9mm",
     brand: "Federal",
     category: "ammunition",
     caliber: "9mm",
-    summary:
-      "Jacketed hollow point widely issued as a duty load. Worth running a box through the gun you actually carry.",
+    summary: "Jacketed hollow point widely issued as a duty load. Worth running a box through the pistol you carry.",
     specs: [
-      { label: "Bullet", value: "124 gr JHP" },
+      { label: "Bullet", value: "HST JHP" },
       { label: "Use", value: "Defensive" },
-      { label: "Line", value: "Federal Premium" },
+      { label: "Line", value: "Federal Premium LE" },
     ],
     details: [
       { label: "Caliber", value: "9mm Luger" },
-      { label: "Also offered", value: "147 gr" },
+      { label: "Weights", value: "124 gr and 147 gr" },
       { label: "Packaging", value: "Box" },
       { label: "Quantity", value: "Confirmed against live stock" },
     ],
     platformNotes: [
       "Widely issued as a law-enforcement duty load.",
-      "Function-test it in your carry pistol before you rely on it.",
-      "Also offered in 147 grain.",
+      "Function-test it in your carry pistol.",
+      "Call for current grain weights.",
     ],
-    art: "ammo-pistol",
+    photo: licensed("federal-hst-9mm", "cover"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
   {
-    id: "winchester-m193-556",
-    name: "Winchester USA 5.56 M193 55gr",
-    brand: "Winchester",
-    category: "ammunition",
-    caliber: "5.56 NATO",
-    summary: "M193-spec full metal jacket — the standard training load for AR platforms.",
-    specs: [
-      { label: "Bullet", value: "55 gr FMJ" },
-      { label: "Spec", value: "M193" },
-      { label: "Use", value: "Training" },
-    ],
-    details: [
-      { label: "Caliber", value: "5.56×45mm NATO" },
-      { label: "Case", value: "Brass, boxer-primed" },
-      { label: "Chamber", value: "Confirm your rifle is chambered for 5.56" },
-      { label: "Quantity", value: "Confirmed against live stock" },
-    ],
-    platformNotes: [
-      "M193-spec 55-grain full metal jacket.",
-      "Check your chamber marking before buying 5.56 for a .223-only rifle.",
-      "Bulk quantities confirmed by phone.",
-    ],
-    art: "ammo-rifle",
-    affiliateUrl: null,
-    partnerLabel: PARTNER,
-  },
-  {
-    id: "cci-mini-mag-22lr",
-    name: "CCI Mini-Mag .22 LR 40gr",
-    brand: "CCI",
-    category: "ammunition",
-    caliber: ".22 LR",
-    summary: "The rimfire load most .22s are tested against. Reliable, consistent, everywhere.",
-    specs: [
-      { label: "Bullet", value: "40 gr CPRN" },
-      { label: "Velocity", value: "1,235 fps" },
-      { label: "Box", value: "100 rounds" },
-    ],
-    details: [
-      { label: "Caliber", value: ".22 Long Rifle" },
-      { label: "Bullet", value: "Copper-plated round nose" },
-      { label: "Priming", value: "Rimfire" },
-      { label: "Quantity", value: "Confirmed against live stock" },
-    ],
-    platformNotes: [
-      "Copper plating cuts down on lead fouling.",
-      "100-round flip-top box.",
-      "Runs reliably in the 10/22 and most rimfire semi-autos.",
-    ],
-    art: "ammo-rimfire",
-    affiliateUrl: null,
-    partnerLabel: PARTNER,
-  },
-  {
-    id: "hornady-frontier-556",
-    name: "Hornady Frontier 5.56 M193 55gr",
+    id: "hornady-critical-duty-9mm",
+    name: "Hornady Critical Duty 9mm Luger",
     brand: "Hornady",
     category: "ammunition",
-    caliber: "5.56 NATO",
-    summary: "Hornady's practice line, produced to M193 specification for AR training.",
+    caliber: "9mm",
+    summary: "Duty-grade 9mm with Hornady's FlexLock bullet, built to perform through barriers.",
     specs: [
-      { label: "Bullet", value: "55 gr FMJ" },
-      { label: "Spec", value: "M193" },
-      { label: "Use", value: "Training" },
+      { label: "Bullet", value: "FlexLock" },
+      { label: "Use", value: "Duty / defensive" },
+      { label: "Case", value: "Nickel-plated" },
     ],
     details: [
-      { label: "Caliber", value: "5.56×45mm NATO" },
-      { label: "Case", value: "Brass, boxer-primed" },
-      { label: "Line", value: "Frontier" },
+      { label: "Caliber", value: "9mm Luger" },
+      { label: "Line", value: "Critical Duty" },
+      { label: "Packaging", value: "Box" },
       { label: "Quantity", value: "Confirmed against live stock" },
     ],
     platformNotes: [
-      "Produced to M193 specification.",
-      "Brass-cased and boxer-primed.",
-      "Pairs with any of the 5.56 rifles on the rack.",
+      "Designed around barrier performance.",
+      "A sibling to Critical Defense for everyday carry.",
+      "Call for availability.",
     ],
-    art: "ammo-rifle",
+    photo: licensed("hornady-critical-duty-9mm", "cover"),
     affiliateUrl: null,
     partnerLabel: PARTNER,
   },
 ];
+
+export const MAKERS: string[] = [...new Set(INVENTORY.map((i) => i.brand))];
 
 export const CATEGORY_FILTERS: { id: "all" | InventoryCategory; label: string }[] = [
   { id: "all", label: "Everything" },
@@ -764,10 +760,8 @@ export function findItem(id: string | null | undefined): InventoryItem | undefin
 }
 
 /* ==========================================================================
-   Brands
-   Typographic treatment only — no manufacturer logos are reproduced, and no
-   partnership or dealer status is stated or implied. These are brands carried
-   and special-ordered through distributors; the owner confirms the final list.
+   Brands — names only, no manufacturer logos, no dealer/partnership claims.
+   Carried and special-ordered through distributors; owner confirms the list.
    ========================================================================== */
 
 export type BrandCategory = "handguns" | "rifles" | "shotguns" | "optics" | "ammunition" | "gear";
@@ -784,7 +778,7 @@ export const BRAND_CATEGORY_LABEL: Record<BrandCategory, string> = {
 export type FlagshipBrand = {
   id: string;
   name: string;
-  maker: Maker;
+  maker: string;
   origin: string;
   since: string;
   knownFor: string;
@@ -792,7 +786,7 @@ export type FlagshipBrand = {
   requests: string[];
   calibers: string[];
   categories: BrandCategory[];
-  art: ArtKind;
+  photo: ItemPhoto;
 };
 
 export const FLAGSHIP_BRANDS: FlagshipBrand[] = [
@@ -803,12 +797,11 @@ export const FLAGSHIP_BRANDS: FlagshipBrand[] = [
     origin: "Deutsch-Wagram, Austria",
     since: "Founded 1963 · pistols since 1982",
     knownFor: "Polymer-framed, striker-fired pistols",
-    note:
-      "The pistol that reset the category. Gen5 refinements and MOS optic cuts mean a lot of carry conversations start here.",
-    requests: ["G19 Gen5", "G43X", "G17", "G26"],
+    note: "The pistol that reset the category. The store has posted the new Gen6 pistols in its case.",
+    requests: ["G19", "G43X MOS", "G17", "Gen6"],
     calibers: ["9mm", ".40 S&W", ".45 ACP", "10mm"],
     categories: ["handguns"],
-    art: "pistol-compact",
+    photo: store("glock-gen6-case", "50% 40%"),
   },
   {
     id: "sig-sauer",
@@ -817,12 +810,11 @@ export const FLAGSHIP_BRANDS: FlagshipBrand[] = [
     origin: "Newington, New Hampshire (U.S.)",
     since: "Swiss & German roots, 1750s–1850s",
     knownFor: "Modular pistols, rifles and optics",
-    note:
-      "The P320 became the U.S. Army's M17 and M18, and the P365 started the high-capacity micro-compact category.",
+    note: "The P320 became the U.S. Army's M17 and M18, and the P365 started the high-capacity micro-compact category.",
     requests: ["P365 XL", "P365X Macro", "P320", "P226"],
     calibers: ["9mm", ".380 ACP", "5.56 NATO", ".308 Win"],
     categories: ["handguns", "rifles", "optics"],
-    art: "pistol-subcompact",
+    photo: licensed("sig-p320-xcarry"),
   },
   {
     id: "smith-wesson",
@@ -831,12 +823,11 @@ export const FLAGSHIP_BRANDS: FlagshipBrand[] = [
     origin: "Maryville, Tennessee (HQ)",
     since: "Founded 1852",
     knownFor: "M&P pistols and rifles, revolvers",
-    note:
-      "From the M&P Shield Plus for carry to the M&P15 as a first AR — and the revolvers that built the name.",
-    requests: ["M&P9 Shield Plus", "M&P9 M2.0", "M&P15", "Model 686"],
+    note: "From the M&P Shield for carry to the M&P15 as a first AR — and the revolvers that built the name.",
+    requests: ["M&P9 Shield", "M&P9 M2.0", "M&P15", "Model 686"],
     calibers: ["9mm", ".38 Special", ".357 Magnum", "5.56 NATO"],
     categories: ["handguns", "rifles"],
-    art: "pistol-full",
+    photo: licensed("sw-mp-shield"),
   },
   {
     id: "ruger",
@@ -844,27 +835,25 @@ export const FLAGSHIP_BRANDS: FlagshipBrand[] = [
     maker: "Ruger",
     origin: "Southport, Connecticut (HQ) · plant in Prescott, AZ",
     since: "Founded 1949",
-    knownFor: "Rimfire, ARs, revolvers, value pistols",
-    note:
-      "The 10/22 has taught more people to shoot than almost anything else, and part of Ruger's production runs out of Prescott, Arizona.",
-    requests: ["10/22", "AR-556", "LCP MAX", "Security-9"],
-    calibers: [".22 LR", "9mm", ".380 ACP", "5.56 NATO"],
+    knownFor: "Rimfire, ARs, revolvers, precision rifles",
+    note: "Part of Ruger's production runs out of Prescott, Arizona. The store has shown its suppressed Ruger .22 pairs on the wall.",
+    requests: ["10/22", "AR-556", "Mark IV", "Precision Rifle"],
+    calibers: [".22 LR", "9mm", "5.56 NATO", ".308 Win"],
     categories: ["handguns", "rifles"],
-    art: "rifle-rimfire",
+    photo: store("ruger-22-pair", "50% 55%"),
   },
   {
-    id: "daniel-defense",
-    name: "DANIEL DEFENSE",
-    maker: "Daniel Defense",
-    origin: "Black Creek, Georgia",
-    since: "Founded 2000",
-    knownFor: "Premium AR-15 rifles and rail systems",
-    note:
-      "Started out building rail systems before complete rifles — cold hammer-forged barrels throughout the line.",
-    requests: ["DDM4 V7", "DDM4 MK18", "DD5 V4", "M4A1"],
-    calibers: ["5.56 NATO", ".300 BLK", "7.62×51"],
-    categories: ["rifles"],
-    art: "rifle-ar",
+    id: "colt",
+    name: "COLT",
+    maker: "Colt",
+    origin: "West Hartford, Connecticut",
+    since: "Founded 1855",
+    knownFor: "1911s, revolvers and collector pieces",
+    note: "The store's engraved Colts — the 38 Super \"El Gallo\" and the gold \"Scarface\" 1911 — are some of its most-shared posts.",
+    requests: ["1911 Government", "38 Super", "Python", "Engraved customs"],
+    calibers: [".45 ACP", ".38 Super", "9mm", ".357 Magnum"],
+    categories: ["handguns", "rifles"],
+    photo: store("colt-scarface", "50% 55%"),
   },
 ];
 
@@ -874,31 +863,35 @@ export type RosterBrand = {
   knownFor: string;
   categories: BrandCategory[];
   /** Matching maker in the sample catalog, if any. */
-  maker?: Maker;
+  maker?: string;
 };
 
 export const BRAND_ROSTER: RosterBrand[] = [
+  { name: "BERETTA", country: "Italy", knownFor: "The 92 series, APX and shotguns", categories: ["handguns", "shotguns"], maker: "Beretta" },
   { name: "CANIK", country: "Türkiye", knownFor: "Feature-rich striker pistols — TP9 and METE series", categories: ["handguns"] },
-  { name: "FN", country: "Belgium", knownFor: "FN 509 and 545 pistols, SCAR rifles", categories: ["handguns", "rifles"] },
+  { name: "DANIEL DEFENSE", country: "USA", knownFor: "Premium AR-15 rifles and rail systems", categories: ["rifles"] },
+  { name: "FN", country: "Belgium", knownFor: "PS90, FN 509 and 545, SCAR", categories: ["handguns", "rifles"], maker: "FN" },
   { name: "TAURUS", country: "Brazil", knownFor: "G3 and GX4 pistols, revolvers", categories: ["handguns"] },
   { name: "KIMBER", country: "USA", knownFor: "1911s and the R7 Mako micro-compact", categories: ["handguns"] },
   { name: "AERO PRECISION", country: "USA", knownFor: "AR-15 and AR-10 uppers, lowers and builds", categories: ["rifles"] },
-  { name: "VORTEX", country: "USA", knownFor: "Red dots, LPVOs and riflescopes, VIP warranty", categories: ["optics"], maker: "Vortex" },
-  { name: "HOLOSUN", country: "USA", knownFor: "Red dots with solar failsafe and Shake Awake", categories: ["optics"], maker: "Holosun" },
+  { name: "HK", country: "Germany", knownFor: "MP5-pattern and VP pistols — see the store's HK wall", categories: ["handguns", "rifles"] },
+  { name: "VORTEX", country: "USA", knownFor: "Red dots, LPVOs and riflescopes", categories: ["optics"] },
+  { name: "HOLOSUN", country: "USA", knownFor: "Red dots with solar failsafe and Shake Awake", categories: ["optics"] },
   { name: "TRIJICON", country: "USA", knownFor: "RMR, ACOG and SRO optics", categories: ["optics"], maker: "Trijicon" },
-  { name: "EOTECH", country: "USA", knownFor: "Holographic weapon sights and magnifiers", categories: ["optics"] },
+  { name: "EOTECH", country: "USA", knownFor: "Holographic weapon sights and magnifiers", categories: ["optics"], maker: "EOTech" },
   { name: "STREAMLIGHT", country: "USA", knownFor: "TLR weapon lights and handheld lights", categories: ["gear"] },
   { name: "MAGPUL", country: "USA", knownFor: "PMAG magazines, stocks and furniture", categories: ["gear"] },
   { name: "CZ", country: "Czech Republic", knownFor: "CZ 75 lineage, P-10 and Shadow 2", categories: ["handguns", "rifles"], maker: "CZ" },
-  { name: "SPRINGFIELD", country: "USA", knownFor: "Hellcat, XD and 1911 pistols; SAINT rifles", categories: ["handguns", "rifles"], maker: "Springfield Armory" },
+  { name: "SPRINGFIELD", country: "USA", knownFor: "Hellcat, XD and 1911 pistols; M1A rifles", categories: ["handguns", "rifles"], maker: "Springfield Armory" },
   { name: "MOSSBERG", country: "USA", knownFor: "500 and 590 pumps, 940 semi-auto", categories: ["shotguns", "rifles"], maker: "Mossberg" },
   { name: "BENELLI", country: "Italy", knownFor: "Inertia- and gas-driven semi-auto shotguns", categories: ["shotguns"], maker: "Benelli" },
   { name: "HENRY", country: "USA", knownFor: "Lever-action rifles", categories: ["rifles"], maker: "Henry" },
-  { name: "SAVAGE", country: "USA", knownFor: "Bolt-action rifles with the AccuTrigger", categories: ["rifles"], maker: "Savage" },
+  { name: "SAVAGE", country: "USA", knownFor: "Bolt-action rifles with the AccuTrigger", categories: ["rifles"] },
   { name: "FEDERAL", country: "USA", knownFor: "American Eagle practice and HST defensive loads", categories: ["ammunition"], maker: "Federal" },
-  { name: "WINCHESTER", country: "USA", knownFor: "White Box practice ammunition", categories: ["ammunition"], maker: "Winchester" },
-  { name: "CCI", country: "USA", knownFor: "Rimfire — Mini-Mag, Stinger, Blazer", categories: ["ammunition"], maker: "CCI" },
-  { name: "HORNADY", country: "USA", knownFor: "Critical Defense, Frontier and match loads", categories: ["ammunition"], maker: "Hornady" },
+  { name: "HORNADY", country: "USA", knownFor: "Critical Duty, Critical Defense and match loads", categories: ["ammunition"], maker: "Hornady" },
+  { name: "MAGTECH", country: "Brazil", knownFor: "Bulk 9mm range ammunition", categories: ["ammunition"], maker: "Magtech" },
+  { name: "WINCHESTER", country: "USA", knownFor: "White Box practice ammunition", categories: ["ammunition"] },
+  { name: "CCI", country: "USA", knownFor: "Rimfire — Mini-Mag, Stinger, Blazer", categories: ["ammunition"] },
 ];
 
 export const BRAND_FILTERS: { id: "all" | BrandCategory; label: string }[] = [

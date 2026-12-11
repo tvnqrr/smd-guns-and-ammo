@@ -127,7 +127,7 @@ export default function Footer() {
           <p>
             <span className="text-bone">Affiliate disclosure.</span> Some product links may be
             affiliate links; the store may earn a commission on orders placed through them at no
-            extra cost to you.
+            extra cost to you. <a href="/credits" className="text-bone underline-offset-2 hover:text-blaze-bright hover:underline">Photo credits</a>.
           </p>
         </div>
 

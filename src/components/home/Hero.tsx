@@ -1,243 +1,239 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import {
-  AnimatePresence,
   motion,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Star } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Star } from "lucide-react";
 import { BUSINESS, SERVICE_AREA } from "@/lib/business";
-import { findItem, type InventoryItem } from "@/data/showroom";
-import Silhouette from "@/components/art/Silhouette";
-import { BallisticsGrid, Ridge, TopoLines } from "@/components/art/Backdrops";
+import { STORE_VIDEOS } from "@/data/media";
 import { EASE } from "@/components/ui/Reveal";
 
-const SPOTLIGHT = ["glock-19-gen5-mos", "dd-ddm4-v7", "holosun-507c-x2"]
-  .map((id) => findItem(id))
-  .filter((item): item is InventoryItem => Boolean(item));
-
-const CYCLE_MS = 4600;
+const VIDEO = STORE_VIDEOS["range-desert"];
 const LINES = ["Goodyear's", "firearms", "counter."];
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function HeroCopy({ reduced }: { reduced: boolean }) {
+  return (
+    <>
+      <motion.span
+        className="eyebrow"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8 }}
+      >
+        Licensed firearms retailer · Goodyear, Arizona
+      </motion.span>
+      <h1 className="display mt-5 text-[clamp(3.9rem,12vw,10rem)] leading-[0.84] lg:text-[clamp(4.4rem,8vw,8.6rem)]">
+        {LINES.map((line, i) => (
+          <span key={line} className="block overflow-hidden pb-[0.05em]">
+            <motion.span
+              className={`block ${i === LINES.length - 1 ? "text-blaze-grad" : "text-bone"}`}
+              initial={{ y: reduced ? 0 : "105%", opacity: reduced ? 0 : 1 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 1, delay: 0.1 + i * 0.09, ease: EASE }}
+            >
+              {line}
+            </motion.span>
+          </span>
+        ))}
+      </h1>
+      <motion.p
+        className="mt-6 max-w-[46ch] text-[16px] leading-relaxed text-bone/80"
+        initial={{ opacity: 0, y: reduced ? 0 : 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
+      >
+        Firearms, ammunition, optics and in-house FFL transfers on South Bullard Avenue — for
+        Goodyear and the whole West Valley.
+      </motion.p>
+      <motion.div
+        className="mt-8 flex flex-col gap-3 sm:flex-row"
+        initial={{ opacity: 0, y: reduced ? 0 : 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
+      >
+        <Link href="/inventory" className="btn btn-blaze magnetic arrow-glide !px-6 !py-4 !text-[14px]">
+          Explore Showroom Inventory <ArrowRight className="glide h-4 w-4" aria-hidden="true" />
+        </Link>
+        <Link href="/services#brief" className="btn btn-ghost magnetic arrow-glide !bg-obsidian/40 !px-6 !py-4 !text-[14px] backdrop-blur-sm">
+          FFL Transfer &amp; Brief <ArrowRight className="glide h-4 w-4" aria-hidden="true" />
+        </Link>
+      </motion.div>
+      <motion.a
+        href={BUSINESS.googleUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="arrow-glide mt-8 inline-flex items-center gap-2 text-[13px] text-bone hover:text-blaze-bright"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, delay: 0.7 }}
+      >
+        <span className="flex gap-0.5" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Star key={i} className="h-3.5 w-3.5 fill-brass-bright text-brass-bright" />
+          ))}
+        </span>
+        <span className="mono">
+          {BUSINESS.rating} · {BUSINESS.reviewCount} Google reviews
+        </span>
+        <ArrowUpRight className="glide glide-up h-3.5 w-3.5 text-sand" aria-hidden="true" />
+      </motion.a>
+    </>
+  );
+}
+
+function HeroVideo({ className = "" }: { className?: string }) {
+  return (
+    <video
+      src={VIDEO.src}
+      poster={VIDEO.poster}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-label="SMD GUNS & AMMO shooting at a desert range in Arizona — the store's own footage"
+      className={`h-full w-full object-cover ${className}`}
+      style={{ objectPosition: "50% 42%" }}
+    />
+  );
+}
+
+/** Static version for visitors who prefer reduced motion. */
+function StaticHero() {
+  return (
+    <section className="relative bg-obsidian">
+      <div className="wrap grid gap-10 py-16 lg:grid-cols-2 lg:items-center">
+        <div>
+          <HeroCopy reduced />
+        </div>
+        <div className="ticks clip-x relative aspect-[4/5] rounded-2xl border border-line-brass">
+          <HeroVideo />
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const [index, setIndex] = useState(0);
-
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const sunY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, 190]);
-  const ridgeY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, 70]);
-  const caseY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -50]);
-  const copyY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, 80]);
+  const vw = useMotionValue(1440);
+  const vh = useMotionValue(900);
 
   useEffect(() => {
-    if (reduced) return;
-    const id = window.setTimeout(() => setIndex((i) => (i + 1) % SPOTLIGHT.length), CYCLE_MS);
-    return () => window.clearTimeout(id);
-  }, [index, reduced]);
+    const measure = () => {
+      vw.set(window.innerWidth);
+      vh.set(window.innerHeight);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [vw, vh]);
 
-  const item = SPOTLIGHT[index];
-  const telemetry = [
-    item.caliber === "—" ? item.specs[2] : { label: "Caliber", value: item.caliber },
-    item.specs[0],
-    item.specs[1],
-  ];
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
+
+  // Desktop: the video starts as a card in the right column and grows to fill the screen.
+  // Phones: it stays full-bleed behind the copy and the veil lifts instead.
+  const desktop = () => vw.get() >= 1024;
+  const grow = () => ease(p.get() / 0.55);
+
+  const scale = useTransform(() => (desktop() ? lerp(0.44, 1, grow()) : 1));
+  const x = useTransform(() => (desktop() ? lerp(vw.get() * 0.245, 0, grow()) : 0));
+  const y = useTransform(() => (desktop() ? lerp(vh.get() * 0.07, 0, grow()) : 0));
+  const radius = useTransform(() => {
+    if (!desktop()) return 0;
+    const s = lerp(0.44, 1, grow());
+    return (28 * (1 - grow())) / s;
+  });
+  const veil = useTransform(() =>
+    desktop() ? lerp(0.05, 0.55, clamp01((p.get() - 0.4) / 0.3)) : lerp(0.72, 0.5, clamp01(p.get() / 0.4)),
+  );
+  const copyY = useTransform(() => -clamp01(p.get() / 0.4) * 140);
+  const copyOpacity = useTransform(() => 1 - clamp01((p.get() - 0.02) / 0.16));
+  const outroOpacity = useTransform(() => clamp01((p.get() - 0.5) / 0.2));
+  const outroY = useTransform(() => (1 - clamp01((p.get() - 0.5) / 0.2)) * 48);
+  const hintOpacity = useTransform(() => 1 - clamp01(p.get() / 0.08));
+  const tagOpacity = useTransform(() => 1 - clamp01((p.get() - 0.3) / 0.2));
+
+  if (reduced) return <StaticHero />;
 
   return (
-    <section ref={ref} className="relative clip-x bg-obsidian">
-      <TopoLines className="pointer-events-none absolute inset-0 h-full w-full" />
-      <motion.div
-        style={{ y: sunY }}
-        className="pointer-events-none absolute -right-[18%] top-[2%] h-[720px] w-[720px] sm:-right-[10%]"
-        aria-hidden="true"
-      >
+    <section ref={ref} className="relative h-[250vh] bg-obsidian" aria-label="SMD GUNS & AMMO">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div
-          className="h-full w-full rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(249,115,22,0.5) 0%, rgba(234,88,12,0.24) 30%, rgba(245,158,11,0.08) 52%, transparent 70%)",
-          }}
+          className="pointer-events-none absolute -left-40 top-10 h-[560px] w-[560px] rounded-full blur-[130px]"
+          style={{ background: "radial-gradient(closest-side, rgba(249,115,22,0.32), transparent)" }}
         />
-      </motion.div>
 
-      <div className="wrap relative grid gap-12 pb-32 pt-14 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-40 lg:pt-24">
-        <motion.div style={{ y: copyY }} className="lg:col-span-7">
-          <motion.span
-            className="eyebrow"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-          >
-            Licensed firearms retailer · Goodyear, Arizona
-          </motion.span>
-
-          <h1 className="display mt-6 text-[clamp(4.1rem,12.4vw,10.6rem)] leading-[0.84] lg:text-[clamp(4.5rem,8.2vw,9rem)]">
-            {LINES.map((line, i) => (
-              <span key={line} className="block overflow-hidden pb-[0.05em]">
-                <motion.span
-                  className={`block ${i === LINES.length - 1 ? "text-blaze-grad" : "text-bone"}`}
-                  initial={{ y: reduced ? 0 : "105%", opacity: reduced ? 0 : 1 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 1, delay: 0.1 + i * 0.09, ease: EASE }}
-                >
-                  {line}
-                </motion.span>
-              </span>
-            ))}
-          </h1>
-
+        {/* The store's own footage */}
+        <motion.div
+          style={{ x, y, scale, borderRadius: radius }}
+          className="absolute inset-0 origin-center overflow-hidden shadow-[0_40px_120px_-30px_rgba(249,115,22,0.45)]"
+        >
+          <HeroVideo />
+          <motion.div style={{ opacity: veil }} className="absolute inset-0 bg-obsidian" />
+          <div className="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-obsidian/30" />
           <motion.p
-            className="mt-7 max-w-[54ch] text-[16.5px] leading-relaxed text-sand"
-            initial={{ opacity: 0, y: reduced ? 0 : 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
+            style={{ opacity: tagOpacity }}
+            className="mono absolute bottom-6 left-6 hidden text-[11px] uppercase tracking-[0.2em] text-bone/90 lg:block"
           >
-            Firearms, ammunition, optics and in-house FFL transfers on South Bullard Avenue — for
-            Goodyear and the whole West Valley. Handle it, compare it, and talk it through at the
-            counter before you buy anything.
+            Filmed by the store · {BUSINESS.instagramHandle}
           </motion.p>
-
-          <motion.div
-            className="mt-9 flex flex-col gap-3 sm:flex-row"
-            initial={{ opacity: 0, y: reduced ? 0 : 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
-          >
-            <Link href="/inventory" className="btn btn-blaze magnetic arrow-glide !px-6 !py-4 !text-[14px]">
-              Explore Showroom Inventory
-              <ArrowRight className="glide h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link href="/services#brief" className="btn btn-ghost magnetic arrow-glide !px-6 !py-4 !text-[14px]">
-              FFL Transfer &amp; Brief
-              <ArrowRight className="glide h-4 w-4" aria-hidden="true" />
-            </Link>
-          </motion.div>
-
-          <motion.div
-            className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-          >
-            <a
-              href={BUSINESS.googleUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="arrow-glide inline-flex items-center gap-2 text-[13px] text-bone hover:text-blaze-bright"
-            >
-              <span className="flex gap-0.5" aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-brass-bright text-brass-bright" />
-                ))}
-              </span>
-              <span className="mono">
-                {BUSINESS.rating} · {BUSINESS.reviewCount} Google reviews
-              </span>
-              <ArrowUpRight className="glide glide-up h-3.5 w-3.5 text-sand" aria-hidden="true" />
-            </a>
-            <p className="mono text-[10px] uppercase tracking-[0.16em] text-sand">
-              Serving {SERVICE_AREA.join(" · ")}
-            </p>
-          </motion.div>
         </motion.div>
 
+        {/* Copy */}
         <motion.div
-          style={{ y: caseY }}
-          className="lg:col-span-5"
-          initial={{ opacity: 0, scale: reduced ? 1 : 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.3, ease: EASE }}
+          style={{ y: copyY, opacity: copyOpacity }}
+          className="wrap relative flex h-full flex-col justify-center pb-10 pt-32 lg:w-full"
         >
-          <div className="ticks clip-x relative rounded-xl border border-line-brass bg-carbon/85 backdrop-blur-sm">
-            <BallisticsGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
-            <div className="relative flex items-center justify-between border-b border-line-bone px-5 py-3.5">
-              <span className="mono text-[10px] uppercase tracking-[0.22em] text-brass-bright">
-                Counter spotlight
-              </span>
-              <span className="mono text-[10px] tracking-[0.18em] text-sand">
-                {String(index + 1).padStart(2, "0")} / {String(SPOTLIGHT.length).padStart(2, "0")}
-              </span>
-            </div>
+          <div className="max-w-[640px] lg:max-w-[50%]">
+            <HeroCopy reduced={false} />
+          </div>
+        </motion.div>
 
-            <div className="relative h-[230px] sm:h-[290px]">
-              <div
-                className="absolute inset-x-[10%] bottom-5 h-16 rounded-[50%]"
-                style={{ background: "radial-gradient(closest-side, rgba(249,115,22,0.42), transparent)" }}
-              />
-              {/* Crossfade (not "wait") so the art always matches the label below it. */}
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={item.id}
-                  className="absolute inset-0 flex items-center justify-center px-7"
-                  initial={{ opacity: 0, x: reduced ? 0 : 44 }}
-                  animate={{ opacity: 1, x: 0, transition: { duration: 0.6, delay: 0.12, ease: EASE } }}
-                  exit={{ opacity: 0, x: reduced ? 0 : -44, transition: { duration: 0.22, ease: "easeIn" } }}
-                >
-                  <Silhouette
-                    kind={item.art}
-                    label={`${item.name} technical silhouette`}
-                    className="h-full max-h-[210px] w-full drop-shadow-[0_24px_28px_rgba(0,0,0,0.6)]"
-                  />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <div className="relative grid grid-cols-3 border-y border-line-bone">
-              {telemetry.map((t) => (
-                <div key={t.label} className="border-r border-line-bone px-4 py-3 last:border-r-0">
-                  <p className="mono text-[9px] uppercase tracking-[0.2em] text-sand">{t.label}</p>
-                  <p className="mono mt-1.5 truncate text-[12px] text-bone">{t.value}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="relative flex items-end justify-between gap-4 px-5 py-4">
-              <div className="min-w-0">
-                <p className="mono text-[10px] uppercase tracking-[0.18em] text-brass-bright">{item.brand}</p>
-                <p className="sub mt-1 truncate text-[17px] text-bone">{item.name}</p>
-              </div>
-              <Link
-                href={`/inventory?item=${item.id}`}
-                className="btn btn-ghost arrow-glide shrink-0 !px-3.5 !py-2.5 !text-[12px]"
-              >
-                View
-                <ArrowRight className="glide h-3.5 w-3.5" aria-hidden="true" />
+        {/* Outro over the full-screen footage */}
+        <motion.div
+          style={{ opacity: outroOpacity, y: outroY }}
+          className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center"
+        >
+          <div className="pointer-events-auto">
+            <p className="eyebrow justify-center">Filmed by SMD GUNS &amp; AMMO in the Arizona desert</p>
+            <p className="display mt-5 text-[clamp(3rem,9vw,8rem)] text-bone">
+              Real counter.
+              <br />
+              <span className="text-blaze-grad">Real range.</span>
+            </p>
+            <p className="mx-auto mt-5 max-w-[48ch] text-[15px] leading-relaxed text-bone/80">
+              Serving {SERVICE_AREA.join(", ")}.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link href="/inventory" className="btn btn-blaze arrow-glide !px-6 !py-4">
+                Explore Showroom Inventory <ArrowRight className="glide h-4 w-4" aria-hidden="true" />
               </Link>
-            </div>
-
-            <div className="relative flex gap-1.5 px-5 pb-4">
-              {SPOTLIGHT.map((s, i) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setIndex(i)}
-                  aria-label={`Show ${s.name}`}
-                  aria-pressed={i === index}
-                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-bone-strong"
-                >
-                  {i === index && (
-                    <motion.span
-                      key={`${s.id}-${index}`}
-                      className="block h-full origin-left bg-blaze-bright"
-                      initial={{ scaleX: reduced ? 1 : 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: reduced ? 0 : CYCLE_MS / 1000, ease: "linear" }}
-                    />
-                  )}
-                </button>
-              ))}
+              <Link href="/visit" className="btn btn-ghost arrow-glide !bg-obsidian/50 !px-6 !py-4 backdrop-blur-sm">
+                Plan your visit
+              </Link>
             </div>
           </div>
         </motion.div>
-      </div>
 
-      <motion.div style={{ y: ridgeY }} className="pointer-events-none absolute inset-x-0 -bottom-px">
-        <Ridge className="block h-16 w-full sm:h-24" fill="#14110E" />
-      </motion.div>
+        <motion.div
+          style={{ opacity: hintOpacity }}
+          className="mono absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 text-[10px] uppercase tracking-[0.24em] text-sand"
+        >
+          <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden="true" /> Scroll
+        </motion.div>
+      </div>
     </section>
   );
 }

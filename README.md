@@ -31,6 +31,7 @@ npx eslint src --max-warnings=0
 | `/brands` | Filter + A–Z jump index, five flagship editorial cards, full carried & special-order roster |
 | `/services` | The five departments in detail, the 4-step counter & FFL brief builder, Arizona pickup checklist |
 | `/visit` | Address with copy / call / directions, map embed, weekly schedule with today highlighted, service area |
+| `/credits` | Photo and video credits (store posts + licensed catalog photos) |
 
 Shared header (crest, route links with a sliding active indicator, live Phoenix open/closed badge,
 phone, Owner Affiliate Links) and footer live in `src/components/layout/`.
@@ -63,9 +64,11 @@ phone, Owner Affiliate Links) and footer live in `src/components/layout/`.
    (`public/media/hero-placeholder.mp4`). Swap it with one line in `src/data/collab.ts`:
    `source: { kind: "mp4", src: "/media/collab.mp4" }`, or `{ kind: "youtube", id: "…" }`, or
    `{ kind: "vimeo", id: "…" }`.
-4. **Showroom photography (optional).** There is no stock photography on the site. Product cards use
-   technical silhouettes (`src/components/art/Silhouette.tsx`) so a card can never show the wrong
-   gun. Real counter photos can replace them per item when the store has them.
+4. **Photos & video are real.** Store photos and the three range clips come from the store's own
+   Instagram posts (`public/media/store/`, links in `src/data/media.ts`). Catalog photos of specific
+   models are licensed from Wikimedia Commons / Openverse (`public/media/catalog/`) and credited on
+   `/credits`. Swap any catalog photo for a counter shot of the actual item when the store has one.
+   A serial number visible in the Beretta photo was blurred.
 
 ## Compliance notes — keep these true
 
@@ -77,6 +80,12 @@ phone, Owner Affiliate Links) and footer live in `src/components/layout/`.
   list is labelled as not exhaustive.
 
 ## Motion
+
+Scroll choreography (all in `src/components/home/*` and `src/components/motion/Scroll.tsx`): the hero's
+store footage grows from a card to full screen, a statement lights up word by word, a pinned rail turns
+vertical scroll into a horizontal walk past the store's walls, the collab stage scales up out of a frame,
+the how-it-works cards stack, the services page swaps a sticky photo per department, and photos parallax
+or open from an inset window across the inner pages.
 
 Lenis (`lerp: 0.08`) + Framer Motion. Route transitions come from `src/app/template.tsx`. Every reveal
 uses `viewport={{ once: true, amount: "some" }}` and everything checks `useReducedMotion()`.

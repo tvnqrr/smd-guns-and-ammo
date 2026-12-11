@@ -7,8 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check, Link as LinkIcon, Phone, X } from "lucide-react";
 import { BUSINESS, CATALOG_NOTICE } from "@/lib/business";
 import { CATEGORY_LABEL, type InventoryItem } from "@/data/showroom";
-import Silhouette from "@/components/art/Silhouette";
-import { BallisticsGrid } from "@/components/art/Backdrops";
+import ProductPhoto from "@/components/ui/ProductPhoto";
 import { lockScroll, unlockScroll } from "@/components/SmoothScroll";
 import { EASE } from "@/components/ui/Reveal";
 import { useAffiliateUI } from "@/components/affiliate/AffiliateProvider";
@@ -55,23 +54,30 @@ export default function ItemModal({ item, onClose }: { item: InventoryItem; onCl
         exit={{ opacity: 0, y: reduced ? 0 : 32, scale: reduced ? 1 : 0.98 }}
         transition={{ duration: 0.5, ease: EASE }}
       >
-        <div className="relative min-h-[220px] overflow-hidden border-b border-line-bone bg-carbon-2 sm:min-h-[300px] lg:border-b-0 lg:border-r">
-          <BallisticsGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
-          <div
-            className="absolute inset-x-[12%] bottom-[14%] h-[22%] rounded-[50%]"
-            style={{ background: "radial-gradient(closest-side, rgba(249,115,22,0.4), transparent)" }}
+        <div className="relative min-h-[260px] overflow-hidden border-b border-line-bone sm:min-h-[340px] lg:border-b-0 lg:border-r">
+          <ProductPhoto
+            photo={item.photo}
+            alt={`${item.name} — real photo`}
+            sizes="(max-width: 1024px) 100vw, 540px"
+            hoverZoom={false}
+            priority
+            className="absolute inset-0 h-full w-full"
           />
-          <Silhouette
-            kind={item.art}
-            label={`${item.name} technical silhouette`}
-            className="absolute inset-[12%] h-[76%] w-[76%] drop-shadow-[0_22px_26px_rgba(0,0,0,0.6)]"
-          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-obsidian/20" />
           <div className="absolute left-5 top-5 flex flex-wrap gap-2">
-            <span className="tag tag-brass">{CATEGORY_LABEL[item.category]}</span>
-            {item.caliber !== "—" && <span className="tag tag-bone !bg-obsidian/60">{item.caliber}</span>}
+            <span className="tag tag-brass !bg-obsidian/70">{CATEGORY_LABEL[item.category]}</span>
+            {item.caliber !== "—" && <span className="tag tag-bone !bg-obsidian/70 !text-bone">{item.caliber}</span>}
           </div>
-          <p className="mono absolute bottom-4 left-5 text-[9.5px] uppercase tracking-[0.18em] text-sand">
-            Technical silhouette · {item.brand}
+          <p className="mono absolute bottom-4 left-5 right-5 text-[9.5px] uppercase leading-relaxed tracking-[0.16em] text-bone/85">
+            {item.photo.source === "store" ? (
+              <a href={item.photo.post} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                Photo: the store&apos;s own post · @smd_gunsnammo
+              </a>
+            ) : (
+              <a href="/credits" className="underline-offset-2 hover:underline">
+                Photo: {item.photo.author ?? "licensed"} · see credits
+              </a>
+            )}
           </p>
         </div>
 

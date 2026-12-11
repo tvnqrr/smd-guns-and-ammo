@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { FLAGSHIP_BRANDS } from "@/data/showroom";
-import Silhouette from "@/components/art/Silhouette";
+import ProductPhoto from "@/components/ui/ProductPhoto";
 import { SectionHead } from "@/components/ui/Reveal";
 
 /**
@@ -78,10 +78,15 @@ export default function BrandSpotlight() {
                     </span>
                     <span className="h-px flex-1 bg-line-charcoal" />
                   </div>
-                  <div className="relative mt-6 h-[110px]">
-                    <Silhouette kind={brand.art} tone="dark" className="h-full w-full" />
+                  <div className="relative mt-5 aspect-[4/3] overflow-hidden rounded-lg">
+                    <ProductPhoto
+                      photo={brand.photo}
+                      alt={`${brand.name} — real photo`}
+                      sizes="340px"
+                      className="absolute inset-0 h-full w-full"
+                    />
                   </div>
-                  <h3 className="display mt-7 text-[42px] text-charcoal transition-colors group-hover:text-blaze">
+                  <h3 className="display mt-6 text-[42px] text-charcoal transition-colors group-hover:text-blaze">
                     {brand.name}
                   </h3>
                   <p className="mono mt-2 text-[10px] uppercase leading-relaxed tracking-[0.14em] text-umber">

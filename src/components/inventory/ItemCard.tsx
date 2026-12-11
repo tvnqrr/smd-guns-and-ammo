@@ -3,24 +3,26 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATEGORY_LABEL, type InventoryItem } from "@/data/showroom";
-import Silhouette from "@/components/art/Silhouette";
+import ProductPhoto from "@/components/ui/ProductPhoto";
 import { CounterButton, PartnerButton } from "@/components/affiliate/ItemActions";
 
-function ArtPanel({ item }: { item: InventoryItem }) {
+function PhotoPanel({ item }: { item: InventoryItem }) {
   return (
     <>
-      <div className="grid-schematic absolute inset-0 opacity-80" />
-      <div
-        className="absolute inset-x-[14%] bottom-[10%] h-[26%] rounded-[50%] opacity-70 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: "radial-gradient(closest-side, rgba(249,115,22,0.35), transparent)" }}
-      />
-      <Silhouette
-        kind={item.art}
-        className="absolute inset-[13%] h-[74%] w-[74%] drop-shadow-[0_16px_20px_rgba(0,0,0,0.55)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-      />
-      <span className="tag tag-brass absolute left-3.5 top-3.5">{CATEGORY_LABEL[item.category]}</span>
+      <ProductPhoto photo={item.photo} alt={`${item.name} — real photo`} className="absolute inset-0 h-full w-full" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/60 via-transparent to-obsidian/20" />
+      <span className="tag tag-brass absolute left-3.5 top-3.5 !bg-obsidian/70 backdrop-blur-md">
+        {CATEGORY_LABEL[item.category]}
+      </span>
       {item.caliber !== "—" && (
-        <span className="tag tag-bone absolute right-3.5 top-3.5 !bg-obsidian/60">{item.caliber}</span>
+        <span className="tag tag-bone absolute right-3.5 top-3.5 !bg-obsidian/70 !text-bone backdrop-blur-md">
+          {item.caliber}
+        </span>
+      )}
+      {item.photo.source === "store" && (
+        <span className="mono absolute bottom-3 left-3.5 rounded-full bg-blaze-bright px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.16em] text-obsidian">
+          The store&apos;s photo
+        </span>
       )}
     </>
   );
@@ -48,10 +50,10 @@ export function ItemCard({ item, onOpen }: { item: InventoryItem; onOpen: () => 
       <button
         type="button"
         onClick={onOpen}
-        className="relative block aspect-[16/10] overflow-hidden border-b border-line-bone bg-carbon-2"
+        className="relative block aspect-[4/3] overflow-hidden border-b border-line-bone"
         aria-label={`View details for ${item.name}`}
       >
-        <ArtPanel item={item} />
+        <PhotoPanel item={item} />
       </button>
       <div className="flex flex-1 flex-col p-5">
         <p className="mono text-[10px] uppercase tracking-[0.18em] text-brass-bright">{item.brand}</p>
@@ -86,8 +88,8 @@ export function FeatureCard({ item }: { item: InventoryItem }) {
       href={`/inventory?item=${item.id}`}
       className="tactile group flex h-full flex-col overflow-hidden rounded-xl border border-line-brass bg-carbon"
     >
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-line-bone bg-carbon-2">
-        <ArtPanel item={item} />
+      <div className="relative aspect-[4/3] overflow-hidden border-b border-line-bone">
+        <PhotoPanel item={item} />
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="mono text-[10px] uppercase tracking-[0.18em] text-brass-bright">{item.brand}</p>

@@ -11,7 +11,6 @@ import {
   MAKERS,
   findItem,
   type InventoryCategory,
-  type Maker,
 } from "@/data/showroom";
 import { useAffiliateUI } from "@/components/affiliate/AffiliateProvider";
 import ParamsSync from "@/components/ui/ParamsSync";
@@ -43,13 +42,13 @@ export default function InventoryExplorer() {
   const { openManager } = useAffiliateUI();
   const [category, setCategory] = useState<CategoryId>("all");
   const [calibers, setCalibers] = useState<string[]>([]);
-  const [maker, setMaker] = useState<Maker | "all">("all");
+  const [maker, setMaker] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const applyParams = useCallback((params: URLSearchParams) => {
     const m = params.get("maker");
-    if (m && MAKER_SET.has(m)) setMaker(m as Maker);
+    if (m && MAKER_SET.has(m)) setMaker(m);
     const c = params.get("category");
     if (c && CATEGORY_IDS.has(c)) setCategory(c as CategoryId);
     const q = params.get("q");
@@ -237,8 +236,9 @@ export default function InventoryExplorer() {
                 <motion.div
                   key={item.id}
                   layout={!reduced}
-                  initial={{ opacity: 0, y: reduced ? 0 : 18, scale: reduced ? 1 : 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  initial={{ opacity: 0, y: reduced ? 0 : 56, scale: reduced ? 1 : 0.96 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: "some" }}
                   exit={{ opacity: 0, scale: reduced ? 1 : 0.96 }}
                   transition={{ duration: 0.45, ease: EASE }}
                 >
