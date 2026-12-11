@@ -33,7 +33,7 @@ export default function VisitPage() {
       />
       <VisitPanel />
 
-      <section className="sandstone relative overflow-hidden py-20">
+      <section className="sandstone relative clip-x py-20">
         <div className="grid-schematic-ink pointer-events-none absolute inset-0" />
         <div className="wrap relative grid gap-8 lg:grid-cols-12 lg:items-center">
           <Reveal className="lg:col-span-5">

@@ -377,7 +377,7 @@ function RealVideo({ source }: { source: Exclude<CollabSource, { kind: "demo" }>
 export default function CollabStage() {
   const { source } = COLLAB_VIDEO_CONFIG;
   return (
-    <section className="relative overflow-hidden bg-obsidian py-24 sm:py-32">
+    <section className="relative clip-x bg-obsidian py-24 sm:py-32">
       <div
         className="pointer-events-none absolute -left-40 top-20 h-[520px] w-[520px] rounded-full blur-[140px]"
         style={{ background: "radial-gradient(closest-side, rgba(234,88,12,0.22), transparent)" }}

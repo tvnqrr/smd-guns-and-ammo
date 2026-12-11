@@ -104,6 +104,13 @@ body {
     }
   }
 
+  /* Clips decoration without becoming a scroll container: focus can't shove
+     an overflow:clip box sideways the way it can an overflow:hidden one. */
+  .clip-x {
+    overflow: hidden;
+    overflow: clip;
+  }
+
   /* ---------- Type ---------- */
 
   .display {

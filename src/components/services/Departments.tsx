@@ -5,7 +5,7 @@ import { Reveal, SectionHead } from "@/components/ui/Reveal";
 
 export default function Departments() {
   return (
-    <section id="departments" className="sandstone relative scroll-mt-28 overflow-hidden py-24 sm:py-28">
+    <section id="departments" className="sandstone relative scroll-mt-28 clip-x py-24 sm:py-28">
       <div className="grid-schematic-ink pointer-events-none absolute inset-0" />
       <div className="wrap relative">
         <SectionHead

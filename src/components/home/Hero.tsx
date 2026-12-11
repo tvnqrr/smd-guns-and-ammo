@@ -48,7 +48,7 @@ export default function Hero() {
   ];
 
   return (
-    <section ref={ref} className="relative overflow-hidden bg-obsidian">
+    <section ref={ref} className="relative clip-x bg-obsidian">
       <TopoLines className="pointer-events-none absolute inset-0 h-full w-full" />
       <motion.div
         style={{ y: sunY }}
@@ -75,7 +75,7 @@ export default function Hero() {
             Licensed firearms retailer · Goodyear, Arizona
           </motion.span>
 
-          <h1 className="display mt-6 text-[clamp(4.1rem,12.4vw,10.6rem)] leading-[0.84]">
+          <h1 className="display mt-6 text-[clamp(4.1rem,12.4vw,10.6rem)] leading-[0.84] lg:text-[clamp(4.5rem,8.2vw,9rem)]">
             {LINES.map((line, i) => (
               <span key={line} className="block overflow-hidden pb-[0.05em]">
                 <motion.span
@@ -152,7 +152,7 @@ export default function Hero() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.3, ease: EASE }}
         >
-          <div className="ticks relative overflow-hidden rounded-xl border border-line-brass bg-carbon/85 backdrop-blur-sm">
+          <div className="ticks clip-x relative rounded-xl border border-line-brass bg-carbon/85 backdrop-blur-sm">
             <BallisticsGrid className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
             <div className="relative flex items-center justify-between border-b border-line-bone px-5 py-3.5">
               <span className="mono text-[10px] uppercase tracking-[0.22em] text-brass-bright">
@@ -168,14 +168,14 @@ export default function Hero() {
                 className="absolute inset-x-[10%] bottom-5 h-16 rounded-[50%]"
                 style={{ background: "radial-gradient(closest-side, rgba(249,115,22,0.42), transparent)" }}
               />
-              <AnimatePresence mode="wait">
+              {/* Crossfade (not "wait") so the art always matches the label below it. */}
+              <AnimatePresence initial={false}>
                 <motion.div
                   key={item.id}
                   className="absolute inset-0 flex items-center justify-center px-7"
                   initial={{ opacity: 0, x: reduced ? 0 : 44 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: reduced ? 0 : -44 }}
-                  transition={{ duration: 0.6, ease: EASE }}
+                  animate={{ opacity: 1, x: 0, transition: { duration: 0.6, delay: 0.12, ease: EASE } }}
+                  exit={{ opacity: 0, x: reduced ? 0 : -44, transition: { duration: 0.22, ease: "easeIn" } }}
                 >
                   <Silhouette
                     kind={item.art}

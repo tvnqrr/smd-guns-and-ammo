@@ -11,7 +11,7 @@ const YEAR = new Date().getFullYear();
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-line-brass bg-obsidian">
+    <footer className="relative clip-x border-t border-line-brass bg-obsidian">
       <TopoLines className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />
       <div
         className="pointer-events-none absolute -bottom-40 left-1/2 h-[420px] w-[900px] -translate-x-1/2 rounded-full blur-[120px]"

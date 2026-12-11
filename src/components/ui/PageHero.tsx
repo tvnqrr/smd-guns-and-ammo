@@ -16,7 +16,7 @@ export default function PageHero({
   aside?: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden bg-obsidian">
+    <section className="relative clip-x bg-obsidian">
       <TopoLines className="pointer-events-none absolute inset-0 h-full w-full" />
       <div
         className="pointer-events-none absolute -right-40 -top-40 h-[560px] w-[560px] rounded-full blur-[130px]"

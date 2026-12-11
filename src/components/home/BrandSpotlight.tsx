@@ -44,7 +44,7 @@ export default function BrandSpotlight() {
   });
 
   return (
-    <section ref={sectionRef} className="sandstone relative overflow-hidden py-24 sm:py-32">
+    <section ref={sectionRef} className="sandstone relative clip-x py-24 sm:py-32">
       <div className="grid-schematic-ink pointer-events-none absolute inset-0" />
       <div className="wrap relative">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">

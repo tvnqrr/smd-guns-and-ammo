@@ -23,7 +23,7 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section className="sandstone relative overflow-hidden py-24 sm:py-28">
+    <section className="sandstone relative clip-x py-24 sm:py-28">
       <div className="grid-schematic-ink pointer-events-none absolute inset-0" />
       <div className="wrap relative">
         <div className="grid gap-12 lg:grid-cols-12">

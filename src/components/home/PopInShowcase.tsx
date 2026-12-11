@@ -22,7 +22,7 @@ export default function PopInShowcase() {
   const item = reduced ? popInItemReduced : popInItem;
 
   return (
-    <section className="relative overflow-hidden bg-obsidian py-24 sm:py-32">
+    <section className="relative clip-x bg-obsidian py-24 sm:py-32">
       <div className="grid-schematic pointer-events-none absolute inset-0 opacity-70" />
       <div className="wrap relative">
         <SectionHead

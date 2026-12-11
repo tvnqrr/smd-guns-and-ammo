@@ -208,7 +208,7 @@ export default function BriefBuilder() {
   };
 
   return (
-    <section id="brief" className="relative scroll-mt-28 overflow-hidden bg-obsidian py-24 sm:py-28">
+    <section id="brief" className="relative scroll-mt-28 clip-x bg-obsidian py-24 sm:py-28">
       <Suspense fallback={null}>
         <ParamsSync onParams={applyParams} />
       </Suspense>
