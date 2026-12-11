@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Syne } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import Atmosphere from "@/components/Atmosphere";
 import { BUSINESS, SERVICE_AREA } from "@/lib/business";
 
 const syne = Syne({
@@ -134,6 +135,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
         />
         <SmoothScroll />
+        <Atmosphere />
         {children}
       </body>
     </html>

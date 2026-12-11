@@ -1,12 +1,27 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { BUSINESS, HERO_IMAGE } from "@/lib/business";
+import { BUSINESS } from "@/lib/business";
 import { IconArrow, IconInstagram, IconPhone, IconStar, IconTransfer } from "./Brand";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * HERO MEDIA — swap these two lines to drop in the owner's own footage.
+ *
+ * Currently a royalty-free placeholder clip (Pexels, indoor range) so the
+ * layout can be reviewed. It is colour-graded in CSS to the obsidian/brass
+ * palette, so almost any dark footage will slot in without re-tuning.
+ * For a YouTube embed instead, replace the <video> with an <iframe> at the
+ * same position — everything around it is independent of the media element.
+ */
+export const HERO_VIDEO = {
+  src: "/media/hero-placeholder.mp4",
+  poster: "/media/hero-poster.jpg",
+  /** Set true once this is the store's own footage, to drop the caption. */
+  isOwnFootage: false,
+};
 
 const HEADLINE = ["Precision, parts and", "paperwork — handled", "at the counter."];
 
@@ -33,48 +48,74 @@ export default function Hero() {
     offset: ["start start", "end start"],
   });
 
-  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", reduced ? "0%" : "16%"]);
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 1.12]);
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", reduced ? "0%" : "-12%"]);
-  const fade = useTransform(scrollYProgress, [0, 0.85], [1, reduced ? 1 : 0.15]);
+  const mediaY = useTransform(scrollYProgress, [0, 1], ["0%", reduced ? "0%" : "18%"]);
+  const mediaScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 1.18]);
+  const mediaBlur = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 7]);
+  const mediaFilter = useTransform(
+    mediaBlur,
+    (b) => `grayscale(0.82) contrast(1.22) brightness(0.52) blur(${b}px)`,
+  );
+  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", reduced ? "0%" : "-16%"]);
+  const fade = useTransform(scrollYProgress, [0, 0.8], [1, reduced ? 1 : 0]);
+  const bloom = useTransform(scrollYProgress, [0, 0.6], [1, reduced ? 1 : 0.2]);
+  const veil = useTransform(scrollYProgress, [0, 1], [0.72, reduced ? 0.72 : 0.94]);
 
   return (
     <section
       ref={ref}
       id="top"
-      className="relative isolate min-h-[100svh] overflow-hidden bg-obsidian pt-32 pb-16 sm:pt-40 lg:min-h-[108svh]"
+      className="relative isolate min-h-[100svh] overflow-hidden bg-obsidian pt-32 pb-16 sm:pt-40 lg:min-h-[112svh]"
     >
-      {/* Parallax photographic backdrop */}
+      {/* Scroll-scrubbed video plate */}
       <motion.div
-        style={{ y: imageY, scale: imageScale }}
+        style={{ y: mediaY, scale: mediaScale, filter: mediaFilter }}
         className="absolute inset-0 -z-20 will-change-transform"
       >
-        <Image
-          src={HERO_IMAGE.src}
-          alt={HERO_IMAGE.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center opacity-[0.3]"
+        <video
+          className="h-full w-full object-cover"
+          src={HERO_VIDEO.src}
+          poster={HERO_VIDEO.poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
         />
       </motion.div>
 
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-obsidian/85 via-obsidian/75 to-obsidian" />
+      {/* Obsidian veil, deepening as you scroll */}
+      <motion.div
+        style={{ opacity: veil }}
+        className="absolute inset-0 -z-10 bg-gradient-to-b from-obsidian/80 via-obsidian/75 to-obsidian"
+      />
       <div className="precision-grid absolute inset-0 -z-10 opacity-70" />
-      <div
-        className="absolute -right-[18%] top-[6%] -z-10 h-[520px] w-[520px] rounded-full blur-[130px]"
-        style={{ background: "radial-gradient(circle, rgba(217,119,6,0.3), transparent 68%)" }}
-      />
-      <div
-        className="absolute -left-[12%] bottom-[-10%] -z-10 h-[420px] w-[420px] rounded-full blur-[140px]"
-        style={{ background: "radial-gradient(circle, rgba(180,83,9,0.22), transparent 70%)" }}
-      />
+
+      {/* Brass light bloom */}
+      <motion.div
+        style={{ opacity: bloom }}
+        className="absolute -right-[18%] top-[4%] -z-10 h-[560px] w-[560px] rounded-full blur-[130px]"
+      >
+        <div
+          className="h-full w-full rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(217,119,6,0.34), transparent 68%)" }}
+        />
+      </motion.div>
+      <motion.div
+        style={{ opacity: bloom }}
+        className="absolute -left-[12%] bottom-[-10%] -z-10 h-[440px] w-[440px] rounded-full blur-[140px]"
+      >
+        <div
+          className="h-full w-full rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(180,83,9,0.26), transparent 70%)" }}
+        />
+      </motion.div>
 
       <motion.div
         style={{ y: contentY, opacity: fade }}
         className="mx-auto flex max-w-[1320px] flex-col px-5 sm:px-7"
       >
-        {/* Badges */}
         <motion.div
           className="flex flex-wrap items-center gap-2.5"
           initial={{ opacity: 0, y: 14 }}
@@ -85,7 +126,7 @@ export default function Hero() {
             href={BUSINESS.googleUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="brass-lift brass-lift-inv font-mono-spec group flex items-center gap-2 rounded-full border border-hairline-inv bg-white/[0.04] px-3.5 py-2 text-[10px] uppercase tracking-[0.16em] text-ink-inv"
+            className="brass-lift brass-lift-inv font-mono-spec flex items-center gap-2 rounded-full border border-hairline-inv bg-black/35 px-3.5 py-2 text-[10px] uppercase tracking-[0.16em] text-ink-inv backdrop-blur-md"
           >
             <IconStar className="h-3.5 w-3.5 text-amber" />
             {BUSINESS.rating} ★ Rated ({BUSINESS.reviewCount} Reviews)
@@ -98,14 +139,13 @@ export default function Hero() {
             href={BUSINESS.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="brass-lift brass-lift-inv font-mono-spec flex items-center gap-2 rounded-full border border-hairline-inv bg-white/[0.04] px-3.5 py-2 text-[10px] uppercase tracking-[0.16em] text-ink-inv-soft"
+            className="brass-lift brass-lift-inv font-mono-spec flex items-center gap-2 rounded-full border border-hairline-inv bg-black/35 px-3.5 py-2 text-[10px] uppercase tracking-[0.16em] text-ink-inv-soft backdrop-blur-md"
           >
             <IconInstagram className="h-3.5 w-3.5" />
             {BUSINESS.instagramHandle}
           </a>
         </motion.div>
 
-        {/* Masked headline */}
         <h1 className="font-display mt-9 max-w-[17ch] text-[clamp(2.5rem,8.2vw,6.1rem)] leading-[0.96] text-ink-inv">
           {HEADLINE.map((line, i) => (
             <MaskedLine key={line} text={line} delay={0.28 + i * 0.12} />
@@ -131,18 +171,18 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 0.84, ease: EASE }}
         >
           <a
-            href="#inquiry"
-            className="arrow-glide group flex items-center justify-between gap-5 rounded-full bg-ink-inv px-6 py-4 text-sm font-medium text-obsidian transition-colors hover:bg-brass-bright hover:text-white sm:justify-start"
+            href="#inventory"
+            className="arrow-glide magnetic group flex items-center justify-between gap-5 rounded-full bg-ink-inv px-6 py-4 text-sm font-medium text-obsidian transition-colors hover:bg-brass-bright hover:text-white sm:justify-start"
           >
             <span className="flex items-center gap-2.5">
               <IconTransfer className="h-4 w-4" />
-              Start an inquiry or FFL transfer
+              Browse the showroom
             </span>
             <IconArrow className="glide h-4 w-4" />
           </a>
           <a
             href={BUSINESS.phoneHref}
-            className="font-mono-spec flex items-center justify-between gap-4 rounded-full border border-hairline-inv px-6 py-4 text-sm text-ink-inv transition-colors hover:border-brass-bright hover:text-brass-bright sm:justify-start"
+            className="font-mono-spec magnetic flex items-center justify-between gap-4 rounded-full border border-hairline-inv bg-black/25 px-6 py-4 text-sm text-ink-inv backdrop-blur-md transition-colors hover:border-brass-bright hover:text-brass-bright sm:justify-start"
           >
             <span className="flex items-center gap-2.5">
               <IconPhone className="h-4 w-4" />
@@ -151,7 +191,6 @@ export default function Hero() {
           </a>
         </motion.div>
 
-        {/* Hairline spec rail */}
         <motion.dl
           className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline-inv bg-white/[0.06] sm:mt-20 lg:grid-cols-4"
           initial={{ opacity: 0, y: 22 }}
@@ -164,7 +203,7 @@ export default function Hero() {
             { k: "Saturday", v: "10:00 AM – 3:00 PM" },
             { k: "Transfers", v: "Inbound & outbound FFL" },
           ].map((item) => (
-            <div key={item.k} className="bg-obsidian/85 px-5 py-5">
+            <div key={item.k} className="bg-obsidian/85 px-5 py-5 backdrop-blur-sm">
               <dt className="font-mono-spec text-[9.5px] uppercase tracking-[0.2em] text-brass-bright">
                 {item.k}
               </dt>
@@ -175,6 +214,16 @@ export default function Hero() {
           ))}
         </motion.dl>
       </motion.div>
+
+      {/* Honest caption on the placeholder footage */}
+      {!HERO_VIDEO.isOwnFootage && (
+        <motion.p
+          style={{ opacity: fade }}
+          className="font-mono-spec pointer-events-none absolute bottom-5 right-5 z-10 hidden text-[9px] uppercase tracking-[0.2em] text-ink-inv-soft/45 sm:block"
+        >
+          Placeholder footage
+        </motion.p>
+      )}
     </section>
   );
 }

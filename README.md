@@ -49,6 +49,47 @@ npx tsc --noEmit && npm run build
   `public/brand/og-backdrop.jpg` is the link-preview backdrop and is committed
   locally so the card never depends on a third-party CDN.
 
+## What the owner still has to supply
+
+Three things on the page are deliberate placeholders. Each has one obvious swap point.
+
+1. **Inventory** — `src/data/inventory.ts` holds 23 items with real product names,
+   makers and calibers, but it is **not the store's live stock**. There are no
+   prices anywhere; every item reads "Call for price", and the section says in
+   plain words that availability changes daily and has to be confirmed by phone.
+   Replace the `INVENTORY` array with the real stock list. The filters, counters
+   and detail panel all derive from the data, so nothing else needs touching.
+2. **Affiliate links** — every item's `affiliateUrl` is `null`. While it is null
+   the detail panel still shows the "Order through our affiliate link" button but
+   points it at `EXAMPLE_AFFILIATE_URL` and prints an amber warning that the
+   destination has not been set. Fill in a real URL per item and the warning
+   disappears on its own. Links open in a new tab with
+   `rel="sponsored noopener noreferrer"`, and the section carries an FTC-style
+   disclosure. There is still **no cart and no checkout** — affiliate links leave
+   the site to the retailer.
+3. **Hero video** — `public/media/hero-placeholder.mp4` is a royalty-free range
+   clip (Pexels), muted, looping and colour-graded in CSS to match the palette. The
+   single swap point is `HERO_VIDEO` at the top of `src/components/Hero.tsx`: drop
+   the owner's own file in and set `isOwnFootage: true` to remove the "Placeholder
+   footage" caption.
+
+**Brands** (`src/data/brands.ts`) are typographic wordmarks only — no brand logos
+are reproduced, and the section says the list is brands carried and special-ordered
+through distributors, not an exhaustive list and not a statement of dealer status.
+The owner should confirm the final list.
+
+## Motion
+
+Scroll work is framer-motion over Lenis. Two things to know if you edit it:
+
+- Scroll-linked `useTransform` input ranges must stay inside `[0, 1]` and never
+  decrease — framer's accelerated path turns them into Web Animations offsets and
+  throws otherwise. `BrandStories.tsx` clamps every point for this reason.
+- Everything checks `useReducedMotion()`; the grain animation and the magnetic
+  buttons are also disabled in CSS under `prefers-reduced-motion`.
+- The reticle cursor and magnetic buttons (`src/components/Atmosphere.tsx`) only
+  run on `(pointer: fine)`. The native cursor is never hidden.
+
 ## Link preview
 
 `src/app/opengraph-image.tsx` renders the 1200×630 card at `/opengraph-image`;

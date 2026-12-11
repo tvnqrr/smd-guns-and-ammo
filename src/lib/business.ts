@@ -32,10 +32,11 @@ export const SERVICE_AREA = [
 ] as const;
 
 export const NAV_LINKS = [
+  { label: "Showroom", href: "#inventory" },
+  { label: "Brands", href: "#brands" },
   { label: "Departments", href: "#departments" },
   { label: "FFL Transfers", href: "#ffl-transfers" },
-  { label: "Stock & Special Order Inquiry", href: "#inquiry" },
-  { label: "Goodyear Storefront", href: "#storefront" },
+  { label: "Storefront", href: "#storefront" },
 ] as const;
 
 export type FilterId =
