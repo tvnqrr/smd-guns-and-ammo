@@ -1,14 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Syne } from "next/font/google";
+import { Barlow_Condensed, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Atmosphere from "@/components/Atmosphere";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { AffiliateProvider } from "@/components/affiliate/AffiliateProvider";
+import AffiliateManager from "@/components/affiliate/AffiliateManager";
 import { BUSINESS, SERVICE_AREA } from "@/lib/business";
+import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site";
 
-const syne = Syne({
+const barlow = Barlow_Condensed({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
-  variable: "--font-syne",
+  variable: "--font-barlow",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -25,25 +37,19 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE_URL = "https://smd-guns-and-ammo.vercel.app";
-
-const TITLE = "SMD GUNS & AMMO — Firearms, Ammunition & FFL Transfers in Goodyear, AZ";
-const DESCRIPTION =
-  "Licensed firearms retailer on S Bullard Ave in Goodyear, Arizona. Handguns, rifles and shotguns, ammunition and range supplies, optics and accessories, plus in-house FFL transfers for the West Valley. 5.0 ★ from 33 Google reviews.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: TITLE,
+    default: SITE_TITLE,
     template: "%s | SMD GUNS & AMMO",
   },
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   applicationName: BUSINESS.name,
   keywords: [
     "gun store Goodyear AZ",
     "FFL transfer Goodyear",
+    "firearms showroom West Valley",
     "ammunition Goodyear Arizona",
-    "firearms West Valley Phoenix",
     "optics and red dots Arizona",
     "SMD Guns & Ammo",
     ...SERVICE_AREA.map((place) => `gun store ${place} AZ`),
@@ -53,14 +59,14 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: BUSINESS.name,
-    title: TITLE,
-    description: DESCRIPTION,
+    title: "SMD GUNS & AMMO — West Valley Firearms Showroom & FFL",
+    description: SITE_DESCRIPTION,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
+    title: "SMD GUNS & AMMO — West Valley Firearms Showroom & FFL",
+    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -71,7 +77,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090B0E",
+  themeColor: "#090807",
   width: "device-width",
   initialScale: 1,
 };
@@ -80,7 +86,7 @@ const SCHEMA = {
   "@context": "https://schema.org",
   "@type": "GunStore",
   name: BUSINESS.name,
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   url: SITE_URL,
   telephone: BUSINESS.phoneRaw,
   image: `${SITE_URL}/opengraph-image`,
@@ -93,21 +99,14 @@ const SCHEMA = {
     postalCode: BUSINESS.zip,
     addressCountry: "US",
   },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: BUSINESS.lat,
-    longitude: BUSINESS.lng,
-  },
+  geo: { "@type": "GeoCoordinates", latitude: BUSINESS.lat, longitude: BUSINESS.lng },
   aggregateRating: {
     "@type": "AggregateRating",
     ratingValue: BUSINESS.rating,
     reviewCount: BUSINESS.reviewCount,
     bestRating: "5",
   },
-  areaServed: SERVICE_AREA.map((place) => ({
-    "@type": "City",
-    name: `${place}, AZ`,
-  })),
+  areaServed: SERVICE_AREA.map((place) => ({ "@type": "City", name: `${place}, AZ` })),
   openingHoursSpecification: [
     {
       "@type": "OpeningHoursSpecification",
@@ -124,19 +123,31 @@ const SCHEMA = {
   ],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${syne.variable} ${inter.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en"
+      className={`${barlow.variable} ${jakarta.variable} ${inter.variable} ${jetbrains.variable}`}
+    >
       <body className="antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
         />
-        <SmoothScroll />
-        <Atmosphere />
-        {children}
+        <AffiliateProvider>
+          <SmoothScroll />
+          <Atmosphere />
+          <a
+            href="#main"
+            className="sr-only z-[100] rounded-md bg-blaze-bright px-4 py-2 text-obsidian focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          >
+            Skip to content
+          </a>
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
+          <AffiliateManager />
+        </AffiliateProvider>
       </body>
     </html>
   );

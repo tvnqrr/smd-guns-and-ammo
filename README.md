@@ -1,96 +1,93 @@
 # SMD GUNS & AMMO
 
-Marketing site for **SMD GUNS & AMMO**, a licensed firearms retailer in Goodyear, Arizona
-serving the West Valley and Greater Phoenix.
+Multi-page flagship site for **SMD GUNS & AMMO**, a licensed firearms retailer in Goodyear,
+Arizona serving the West Valley. Live at **https://smd-guns-and-ammo.vercel.app**.
 
 - **Address** — 3673 S Bullard Ave #122, Goodyear, AZ 85338
 - **Phone** — (623) 398-9058
-- **Hours** — Mon–Fri 10:00 AM – 6:00 PM · Sat 10:00 AM – 3:00 PM · Sun closed
+- **Hours** — Mon–Fri 10:00 AM – 6:00 PM · Sat 10:00 AM – 3:00 PM · Sun closed (Arizona time, no DST)
+- **Rating** — 5.0 ★ from 33 Google reviews (verified on the Google Business Profile)
 - **Instagram** — [@smd_gunsnammo](https://www.instagram.com/smd_gunsnammo/)
 
 ## Stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lenis
-
-## Running locally
+Next.js 16 (App Router, all routes static) · TypeScript · Tailwind CSS v4 · Framer Motion · Lenis ·
+lucide-react. Fonts via `next/font/google`: Barlow Condensed (display), Plus Jakarta Sans (subheads),
+Inter (body), JetBrains Mono (specs, hours, telemetry).
 
 ```bash
 npm install
 npm run dev
-```
-
-```bash
 npx tsc --noEmit && npm run build
+npx eslint src --max-warnings=0
 ```
 
-## Notes for whoever picks this up
+## Routes
 
-- **No cart, no checkout.** Every call to action ends in an in-store visit, a phone
-  call, or an inquiry brief the visitor carries in themselves. Regulated items are
-  never transacted online. Keep it that way.
-- **The FFL Transfer & Special Order Desk** (`src/components/TransferDesk.tsx`)
-  generates its brief entirely in the browser. Nothing is submitted or transmitted,
-  and the copy says so explicitly. If a real intake endpoint is ever wired up, that
-  wording has to change with it.
-- **Store status** is computed live from the hours in `src/lib/hours.ts` against
-  `America/Phoenix`, which does not observe DST.
-- **Business facts** all live in `src/lib/business.ts`. There are no invented prices,
-  testimonials, customer names or licence numbers anywhere in the site.
-- **The logo is the store's own**, taken from their Instagram profile
-  (@smd_gunsnammo) and committed at `public/brand/smd-logo.jpg`. It is only
-  available at 150x150, so it is always masked to a circle (`LogoMark.tsx`) and
-  never scaled past ~104px. If the store sends a higher-resolution or transparent
-  version, drop it in at the same path — nothing else needs to change. The same
-  file serves as the favicon (`src/app/icon.jpg`).
-- **Photography is licensed stock imagery** (Unsplash), standing in until the store
-  supplies its own showroom photos. Swap the `img()` URLs in `src/lib/business.ts`
-  and the `*_IMAGE` exports below them; the "Stock photography" badges in
-  `Credibility.tsx` and `Storefront.tsx` should come out at the same time.
-  `public/brand/og-backdrop.jpg` is the link-preview backdrop and is committed
-  locally so the card never depends on a third-party CDN.
+| Route | What's on it |
+|---|---|
+| `/` | Desert-tactical hero with counter spotlight, live counter status bar, the collab video stage, flagship brand strip, the bottom-up showroom pop-in, how buying works |
+| `/inventory` | Searchable / filterable sample catalog (category, caliber, maker), detail modal, partner links, Owner Affiliate Manager |
+| `/brands` | Filter + A–Z jump index, five flagship editorial cards, full carried & special-order roster |
+| `/services` | The five departments in detail, the 4-step counter & FFL brief builder, Arizona pickup checklist |
+| `/visit` | Address with copy / call / directions, map embed, weekly schedule with today highlighted, service area |
+
+Shared header (crest, route links with a sliding active indicator, live Phoenix open/closed badge,
+phone, Owner Affiliate Links) and footer live in `src/components/layout/`.
+
+## Where things live
+
+- **Business facts** — `src/lib/business.ts`. No invented prices, testimonials, customer names or
+  licence numbers anywhere. The only rating shown is the verified Google one.
+- **Hours / live status** — `src/lib/hours.ts` + `src/lib/useStoreStatus.ts` (America/Phoenix).
+- **Catalog and brands** — `src/data/showroom.ts`.
+- **Collab video** — `src/data/collab.ts`.
+- **Design tokens** — `src/app/globals.css` (component classes sit in `@layer components` so
+  Tailwind utilities like `hidden md:inline-flex` can override them — keep it that way).
 
 ## What the owner still has to supply
 
-Three things on the page are deliberate placeholders. Each has one obvious swap point.
+1. **Real inventory.** `src/data/showroom.ts` is a *sample showroom & special-order catalog*: real
+   product names and calibers, but not live stock. Every item reads "Call for price", and the site
+   says availability is confirmed by phone. Replace the `INVENTORY` array with his stock.
+2. **Affiliate links.** Every item's `affiliateUrl` is `null`, so visitors see "Partner link
+   pending". Put real URLs in `showroom.ts` to publish them. The **Owner Affiliate Manager**
+   (header button, or on `/inventory`) lets the owner paste links and preview them, **but it saves
+   to that browser only** — it doesn't sync between devices and visitors never see it. Export JSON
+   from the manager and copy each `affiliateUrl` into `showroom.ts`. Click counts in the manager are
+   local too; the affiliate network's dashboard is the real record. Links open in a new tab with
+   `rel="sponsored noopener noreferrer"`, and the site carries an affiliate disclosure. Still no
+   cart and no checkout.
+3. **The collab video.** The home page shows an interactive demo reel badged
+   "DEMO PLACEHOLDER — READY FOR COLLAB VIDEO", running over royalty-free Pexels range footage
+   (`public/media/hero-placeholder.mp4`). Swap it with one line in `src/data/collab.ts`:
+   `source: { kind: "mp4", src: "/media/collab.mp4" }`, or `{ kind: "youtube", id: "…" }`, or
+   `{ kind: "vimeo", id: "…" }`.
+4. **Showroom photography (optional).** There is no stock photography on the site. Product cards use
+   technical silhouettes (`src/components/art/Silhouette.tsx`) so a card can never show the wrong
+   gun. Real counter photos can replace them per item when the store has them.
 
-1. **Inventory** — `src/data/inventory.ts` holds 23 items with real product names,
-   makers and calibers, but it is **not the store's live stock**. There are no
-   prices anywhere; every item reads "Call for price", and the section says in
-   plain words that availability changes daily and has to be confirmed by phone.
-   Replace the `INVENTORY` array with the real stock list. The filters, counters
-   and detail panel all derive from the data, so nothing else needs touching.
-2. **Affiliate links** — every item's `affiliateUrl` is `null`. While it is null
-   the detail panel still shows the "Order through our affiliate link" button but
-   points it at `EXAMPLE_AFFILIATE_URL` and prints an amber warning that the
-   destination has not been set. Fill in a real URL per item and the warning
-   disappears on its own. Links open in a new tab with
-   `rel="sponsored noopener noreferrer"`, and the section carries an FTC-style
-   disclosure. There is still **no cart and no checkout** — affiliate links leave
-   the site to the retailer.
-3. **Hero video** — `public/media/hero-placeholder.mp4` is a royalty-free range
-   clip (Pexels), muted, looping and colour-graded in CSS to match the palette. The
-   single swap point is `HERO_VIDEO` at the top of `src/components/Hero.tsx`: drop
-   the owner's own file in and set `isOwnFootage: true` to remove the "Placeholder
-   footage" caption.
+## Compliance notes — keep these true
 
-**Brands** (`src/data/brands.ts`) are typographic wordmarks only — no brand logos
-are reproduced, and the section says the list is brands carried and special-ordered
-through distributors, not an exhaustive list and not a statement of dealer status.
-The owner should confirm the final list.
+- **No cart, no checkout for regulated items.** Every call to action ends in a visit, a call, a
+  counter brief, or an outbound partner link.
+- **The counter brief is generated in the browser** and says so ("has not been sent anywhere"). If a
+  real intake endpoint is ever wired up, that wording must change with it.
+- **Brands are names only** — no manufacturer logos, no dealer-status or partnership claims, and the
+  list is labelled as not exhaustive.
 
 ## Motion
 
-Scroll work is framer-motion over Lenis. Two things to know if you edit it:
+Lenis (`lerp: 0.08`) + Framer Motion. Route transitions come from `src/app/template.tsx`. Every reveal
+uses `viewport={{ once: true, amount: "some" }}` and everything checks `useReducedMotion()`.
+Scroll-linked `useTransform` **array** input ranges must stay inside `[0, 1]` and never decrease, or
+Framer's accelerated path throws at mount — the brand strip uses the function form for this reason.
+The reticle cursor and magnetic buttons (`src/components/Atmosphere.tsx`) only run on fine pointers.
 
-- Scroll-linked `useTransform` input ranges must stay inside `[0, 1]` and never
-  decrease — framer's accelerated path turns them into Web Animations offsets and
-  throws otherwise. `BrandStories.tsx` clamps every point for this reason.
-- Everything checks `useReducedMotion()`; the grain animation and the magnetic
-  buttons are also disabled in CSS under `prefers-reduced-motion`.
-- The reticle cursor and magnetic buttons (`src/components/Atmosphere.tsx`) only
-  run on `(pointer: fine)`. The native cursor is never hidden.
+## Link preview & icons
 
-## Link preview
-
-`src/app/opengraph-image.tsx` renders the 1200×630 card at `/opengraph-image`;
-`/twitter-image` serves the same artwork. Metadata lives in `src/app/layout.tsx`.
+`src/lib/ogCard.tsx` renders the 1200×630 card for `/opengraph-image` and `/twitter-image` with the
+committed Barlow Condensed fonts in `assets/fonts/` (SIL OFL). `src/app/icon.tsx` and
+`apple-icon.tsx` use the store's own logo (`public/brand/smd-logo.jpg`, from their Instagram,
+150×150 only). Inner routes set their preview image explicitly in `src/lib/site.ts`, because a
+route's own `openGraph` block replaces the inherited one.
